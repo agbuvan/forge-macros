@@ -25,8 +25,9 @@ export function recommendedWeeklyChangeKg(
   if (goal === "maintain") return 0;
 
   if (goal === "lose") {
+    // ~0.5% BW/week, never below ~1 lb (0.45 kg) or above ~2 lb (0.9 kg)
     const pct = mass * 0.005;
-    return -round(Math.min(0.9, Math.max(0.35, pct)), 2);
+    return -round(Math.min(0.9, Math.max(0.45, pct)), 2);
   }
 
   const pct = mass * 0.0025;
@@ -43,7 +44,7 @@ export function formatWeeklyRate(kgPerWeek: number, units: Units): string {
 
 export function weeklyRateExplanation(goal: GoalType): string {
   if (goal === "lose") {
-    return "Forge sets a gradual ~1–2 lb/week pace (CDC / ACSM guidance) so the cut is sustainable long-term. Your calorie target adapts from your logged intake and weight trend.";
+    return "Forge sets about 1 lb/week for most people (up to ~2 lb/week at higher body weights), matching CDC and ACSM gradual-loss guidance for long-term adherence. Your calorie target still adapts from logged intake and weight trend.";
   }
   if (goal === "gain") {
     return "Forge sets a modest weekly gain so most of the surplus can support lean mass, not a rapid bulk.";
