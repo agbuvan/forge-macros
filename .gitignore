@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local postgres (PGlite)
+.pglite/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

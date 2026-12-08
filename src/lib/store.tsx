@@ -1,11 +1,13 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -44,6 +46,7 @@ type TabId = "today" | "progress" | "weight" | "more";
 
 interface ForgeStore {
   ready: boolean;
+  cloudSync: boolean;
   state: AppState;
   selectedDate: string;
   setSelectedDate: (date: string) => void;
@@ -83,21 +86,75 @@ function uid(prefix: string): string {
 }
 
 export function ForgeProvider({ children }: { children: ReactNode }) {
+  const { data: session, status } = useSession();
   const [state, setState] = useState<AppState>(createInitialState);
   const [ready, setReady] = useState(false);
+  const [cloudSync, setCloudSync] = useState(false);
   const [selectedDate, setSelectedDate] = useState("");
   const [activeTab, setActiveTab] = useState<TabId>("today");
+  const skipNextSave = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setState(loadState());
-    setSelectedDate(todayKey());
-    setReady(true);
-  }, []);
+    if (status === "loading") return;
+    let cancelled = false;
+
+    async function boot() {
+      setSelectedDate(todayKey());
+      if (session?.user?.id) {
+        try {
+          const res = await fetch("/api/state", { cache: "no-store" });
+          if (res.ok) {
+            const data = (await res.json()) as { state: AppState };
+            if (!cancelled) {
+              skipNextSave.current = true;
+              setState(data.state);
+              setCloudSync(true);
+              setReady(true);
+              return;
+            }
+          }
+        } catch {
+          // fall through to local
+        }
+      }
+      if (!cancelled) {
+        setState(loadState());
+        setCloudSync(false);
+        setReady(true);
+      }
+    }
+
+    void boot();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id, status]);
 
   useEffect(() => {
     if (!ready) return;
+    if (skipNextSave.current) {
+      skipNextSave.current = false;
+      return;
+    }
+
+    // Always keep a local cache for offline resilience
     saveState(state);
-  }, [state, ready]);
+
+    if (!cloudSync) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void fetch("/api/state", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ state }),
+      });
+    }, 400);
+
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [state, ready, cloudSync]);
 
   const persist = useCallback((updater: (prev: AppState) => AppState) => {
     setState(updater);
@@ -325,6 +382,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
 
   const value: ForgeStore = {
     ready,
+    cloudSync,
     state,
     selectedDate,
     setSelectedDate,

@@ -1,5 +1,6 @@
 "use client";
 
+import { signOut, useSession } from "next-auth/react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +17,10 @@ import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Units } from "@/lib/types";
 
 export function SettingsView() {
+  const { data: session } = useSession();
   const {
     state,
+    cloudSync,
     updateProfile,
     expenditure,
     targets,
@@ -191,10 +194,35 @@ export function SettingsView() {
       </section>
 
       <section className="forge-rise forge-rise-delay-3 space-y-3 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
+        <h2 className="font-semibold">Account</h2>
+        {session?.user ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Signed in as {session.user.email || session.user.name || "user"}
+              {cloudSync ? " · cloud sync on" : " · local only"}
+            </p>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+            >
+              Sign out
+            </Button>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Offline mode — data stays on this device until you sign in with
+            Google or Apple.
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
         <h2 className="font-semibold">Data</h2>
         <p className="text-sm text-muted-foreground">
-          Everything stays in this browser. Export regularly if you switch
-          devices, or deploy the same app on Vercel and restore a backup there.
+          {cloudSync
+            ? "Your diary and weigh-ins sync to your Forge account. Export is still available as a personal backup."
+            : "Export regularly if you switch devices, or sign in to sync automatically."}
         </p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button className="flex-1" onClick={downloadBackup}>

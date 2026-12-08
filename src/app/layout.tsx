@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope, Geist_Mono } from "next/font/google";
-import { ForgeProvider } from "@/lib/store";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const display = Fraunces({
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <ForgeProvider>{children}</ForgeProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
