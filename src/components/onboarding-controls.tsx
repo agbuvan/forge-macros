@@ -138,27 +138,29 @@ export function MeasurePicker({
           <Minus className="size-5" />
         </Button>
 
-        <Select
-          value={value != null ? formatMeasure(value, step) : undefined}
-          onValueChange={(v) => setValue(Number(v))}
-        >
-          <SelectTrigger
-            className="h-11 min-h-11 flex-1 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
-            aria-labelledby={labelId}
+        <div className="min-w-0 flex-1">
+          <Select
+            value={value != null ? formatMeasure(value, step) : undefined}
+            onValueChange={(v) => setValue(Number(v))}
           >
-            <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            {values.map((item) => {
-              const key = formatMeasure(item, step);
-              return (
-                <SelectItem key={key} value={key}>
-                  {key} {unitLabel}
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              className="h-11 min-h-11 w-full min-w-0 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
+              aria-labelledby={labelId}
+            >
+              <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              {values.map((item) => {
+                const key = formatMeasure(item, step);
+                return (
+                  <SelectItem key={key} value={key}>
+                    {key} {unitLabel}
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </div>
 
         <Button
           type="button"

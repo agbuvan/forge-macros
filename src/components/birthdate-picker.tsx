@@ -105,7 +105,7 @@ export function BirthdatePicker({
           onValueChange={(v) => setPart("month", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
+            className="h-11 min-h-11 w-full min-w-0 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth month"
           >
             <SelectValue placeholder="Month" />
@@ -124,7 +124,7 @@ export function BirthdatePicker({
           onValueChange={(v) => setPart("day", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
+            className="h-11 min-h-11 w-full min-w-0 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth day"
           >
             <SelectValue placeholder="Day" />
@@ -143,7 +143,7 @@ export function BirthdatePicker({
           onValueChange={(v) => setPart("year", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
+            className="h-11 min-h-11 w-full min-w-0 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth year"
           >
             <SelectValue placeholder="Year" />
