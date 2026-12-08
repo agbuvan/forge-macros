@@ -1,0 +1,4 @@
+{
+  "install": "[ ! -d '/agent/repos/forge-macros' ] || cd '/agent/repos/forge-macros' || exit $?\nnpm ci",
+  "start": "[ ! -d '/agent/repos/forge-macros' ] || cd '/agent/repos/forge-macros' || exit $?\nexec npm run dev -- -H 127.0.0.1 -p 3456"
+}

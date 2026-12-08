@@ -52,11 +52,12 @@ export function LoginView() {
         {providers && !providers.configured && (
           <div className="space-y-3 text-sm text-muted-foreground">
             <p>
-              Google / Apple sign-in is not configured on this deployment yet.
-              Add OAuth secrets (see README), then redeploy.
+              Sign-in with Google or Apple is optional. Until those keys are
+              added, Forge runs on this device only (local storage). Your diary
+              still works — cloud sync turns on after OAuth is configured.
             </p>
             <Button className="w-full" onClick={() => (window.location.href = "/")}>
-              Continue offline (this device only)
+              Continue offline
             </Button>
           </div>
         )}
