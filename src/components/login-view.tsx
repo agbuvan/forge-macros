@@ -16,7 +16,8 @@ interface ProviderStatus {
 export function LoginView({ onOffline }: { onOffline?: () => void }) {
   const [providers, setProviders] = useState<ProviderStatus | null>(null);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function LoginView({ onOffline }: { onOffline?: () => void }) {
         const res = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email, password, name }),
+          body: JSON.stringify({ email, password, firstName, lastName }),
         });
         if (!res.ok) {
           const data = (await res.json().catch(() => ({}))) as {
@@ -51,11 +52,18 @@ export function LoginView({ onOffline }: { onOffline?: () => void }) {
             setError("Too many attempts. Wait a few minutes and try again.");
           } else if (data.error === "email_taken") {
             setError("Could not create that account. Try signing in instead.");
+          } else if (
+            data.error === "invalid_first_name" ||
+            data.error === "invalid_last_name"
+          ) {
+            setError(data.message || "Enter a valid first and last name.");
           } else if (data.error === "invalid_password") {
             setError(
               data.message ||
                 "Password must be 10+ characters with a letter and a number.",
             );
+          } else if (data.error === "invalid_email") {
+            setError("Enter a valid email address.");
           } else {
             setError("Could not create account.");
           }
@@ -143,15 +151,29 @@ export function LoginView({ onOffline }: { onOffline?: () => void }) {
 
         <form className="space-y-3" onSubmit={submitEmail}>
           {mode === "signup" && (
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex"
-                autoComplete="name"
-              />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="firstName">First name</Label>
+                <Input
+                  id="firstName"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Alex"
+                  autoComplete="given-name"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="lastName">Last name</Label>
+                <Input
+                  id="lastName"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Rivera"
+                  autoComplete="family-name"
+                />
+              </div>
             </div>
           )}
           <div className="grid gap-2">

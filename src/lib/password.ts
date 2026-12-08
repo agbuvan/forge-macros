@@ -56,3 +56,10 @@ export function isValidPassword(password: string): boolean {
 export function passwordRequirementsMessage(): string {
   return "Password must be 10–128 characters, include a letter and a number, and have no spaces.";
 }
+
+export function isValidPersonName(value: string): boolean {
+  const name = value.trim();
+  if (name.length < 1 || name.length > 40) return false;
+  // Letters, spaces, apostrophes, hyphens — no digits/symbols
+  return /^[\p{L}][\p{L}\s'.-]*$/u.test(name);
+}

@@ -1,11 +1,9 @@
-import {
-  createEmailAccount,
-  findUserByEmail,
-} from "@/lib/accounts";
+import { createEmailAccount, findUserByEmail } from "@/lib/accounts";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import {
   isValidEmail,
   isValidPassword,
+  isValidPersonName,
   passwordRequirementsMessage,
 } from "@/lib/password";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -21,25 +19,45 @@ export async function POST(request: Request) {
   if (limited) return limited;
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 4_096) {
+  if (contentLength > 8_192) {
     return Response.json({ error: "payload_too_large" }, { status: 413 });
   }
 
-  let body: { email?: string; password?: string; name?: string };
+  let body: {
+    email?: string;
+    password?: string;
+    firstName?: string;
+    lastName?: string;
+  };
   try {
-    body = (await request.json()) as {
-      email?: string;
-      password?: string;
-      name?: string;
-    };
+    body = (await request.json()) as typeof body;
   } catch {
     return Response.json({ error: "invalid_json" }, { status: 400 });
   }
 
   const email = String(body.email ?? "").trim().toLowerCase().slice(0, 254);
   const password = String(body.password ?? "").slice(0, 128);
-  const name = String(body.name ?? "").trim().slice(0, 80);
+  const firstName = String(body.firstName ?? "").trim().slice(0, 40);
+  const lastName = String(body.lastName ?? "").trim().slice(0, 40);
 
+  if (!isValidPersonName(firstName)) {
+    return Response.json(
+      {
+        error: "invalid_first_name",
+        message: "Enter a valid first name.",
+      },
+      { status: 400 },
+    );
+  }
+  if (!isValidPersonName(lastName)) {
+    return Response.json(
+      {
+        error: "invalid_last_name",
+        message: "Enter a valid last name.",
+      },
+      { status: 400 },
+    );
+  }
   if (!isValidEmail(email)) {
     return Response.json({ error: "invalid_email" }, { status: 400 });
   }
@@ -56,9 +74,8 @@ export async function POST(request: Request) {
   const emailLimited = rateLimit(`register-email:${email}`, 3, 60 * 60_000);
   if (emailLimited) return emailLimited;
 
-  const existing = await findUserByEmail(email);
-  if (existing) {
-    // Generic message reduces account enumeration slightly while staying usable.
+  const existingEmail = await findUserByEmail(email);
+  if (existingEmail) {
     return Response.json(
       {
         error: "email_taken",
@@ -68,11 +85,28 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = await createEmailAccount({ email, password, name });
-  await saveUserState(user.id, createInitialState());
+  const user = await createEmailAccount({
+    email,
+    password,
+    firstName,
+    lastName,
+  });
+
+  const initial = createInitialState();
+  initial.profile.name = `${firstName} ${lastName}`.trim();
+  await saveUserState(user.id, initial);
 
   return Response.json(
-    { ok: true, user: { id: user.id, email: user.email, name: user.name } },
+    {
+      ok: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        firstName: user.first_name,
+        lastName: user.last_name,
+      },
+    },
     {
       status: 201,
       headers: { "cache-control": "no-store" },
