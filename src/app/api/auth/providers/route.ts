@@ -1,9 +1,9 @@
-import { appleEnabled, googleEnabled, oauthConfigured } from "@/lib/auth-config";
+import { googleEnabled } from "@/lib/auth-config";
 
 export async function GET() {
   return Response.json({
-    configured: oauthConfigured(),
+    email: true,
     google: googleEnabled(),
-    apple: appleEnabled(),
+    configured: true,
   });
 }

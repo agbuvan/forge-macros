@@ -13,13 +13,7 @@ export function googleEnabled(): boolean {
   );
 }
 
-export function appleEnabled(): boolean {
-  return Boolean(
-    process.env.AUTH_APPLE_ID?.trim() && process.env.AUTH_APPLE_SECRET?.trim(),
-  );
-}
-
-/** True when at least one OAuth provider is configured */
+/** True when Google OAuth is configured (email/password always available). */
 export function oauthConfigured(): boolean {
-  return googleEnabled() || appleEnabled();
+  return googleEnabled();
 }

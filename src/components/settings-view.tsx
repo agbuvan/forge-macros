@@ -210,10 +210,21 @@ export function SettingsView() {
             </Button>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Offline mode — data stays on this device until you sign in with
-            Google or Apple.
-          </p>
+          <>
+            <p className="text-sm text-muted-foreground">
+              Offline mode — data stays on this device until you create a Forge
+              account or sign in.
+            </p>
+            <Button
+              className="w-full"
+              variant="outline"
+              onClick={() => {
+                window.location.href = "/login";
+              }}
+            >
+              Sign in / create account
+            </Button>
+          </>
         )}
       </section>
 

@@ -3,32 +3,88 @@
 import { signIn } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface ProviderStatus {
   configured: boolean;
+  email: boolean;
   google: boolean;
-  apple: boolean;
 }
 
 export function LoginView() {
   const [providers, setProviders] = useState<ProviderStatus | null>(null);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/providers")
       .then((r) => r.json())
       .then((data: ProviderStatus) => setProviders(data))
       .catch(() =>
-        setProviders({ configured: false, google: false, apple: false }),
+        setProviders({ configured: true, email: true, google: false }),
       );
   }, []);
 
-  async function start(provider: "google" | "apple") {
+  async function submitEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      if (mode === "signup") {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, password, name }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as {
+            error?: string;
+            message?: string;
+          };
+          if (data.error === "email_taken") {
+            setError("That email already has an account. Sign in instead.");
+          } else if (data.error === "invalid_password") {
+            setError(data.message || "Password must be at least 8 characters.");
+          } else {
+            setError("Could not create account.");
+          }
+          return;
+        }
+      }
+
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+        callbackUrl: "/",
+      });
+      if (result?.error) {
+        setError(
+          mode === "signin"
+            ? "Wrong email or password."
+            : "Account created, but sign-in failed. Try signing in.",
+        );
+        return;
+      }
+      window.location.href = "/";
+    } catch {
+      setError("Something went wrong. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function startGoogle() {
     setError(null);
     try {
-      await signIn(provider, { callbackUrl: "/" });
+      await signIn("google", { callbackUrl: "/" });
     } catch {
-      setError("Could not start sign-in. Check provider credentials.");
+      setError("Could not start Google sign-in.");
     }
   }
 
@@ -39,56 +95,126 @@ export function LoginView() {
           Forge
         </p>
         <p className="mt-3 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Sign in to sync your food diary, weight trend, and adaptive calorie
-          targets across devices.
+          Create a Forge account to sync your diary and weight across devices —
+          or keep going offline on this phone.
         </p>
       </div>
 
-      <div className="forge-rise forge-rise-delay-1 space-y-3 rounded-3xl border border-border/80 bg-white/75 p-5 shadow-sm backdrop-blur">
-        {!providers && (
-          <p className="text-sm text-muted-foreground">Loading sign-in…</p>
-        )}
+      <div className="forge-rise forge-rise-delay-1 space-y-4 rounded-3xl border border-border/80 bg-white/75 p-5 shadow-sm backdrop-blur">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium ${
+              mode === "signin"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground"
+            }`}
+            onClick={() => {
+              setMode("signin");
+              setError(null);
+            }}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium ${
+              mode === "signup"
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground"
+            }`}
+            onClick={() => {
+              setMode("signup");
+              setError(null);
+            }}
+          >
+            Create account
+          </button>
+        </div>
 
-        {providers && !providers.configured && (
-          <div className="space-y-3 text-sm text-muted-foreground">
-            <p>
-              Sign-in with Google or Apple is optional. Until those keys are
-              added, Forge runs on this device only (local storage). Your diary
-              still works — cloud sync turns on after OAuth is configured.
-            </p>
-            <Button className="w-full" onClick={() => (window.location.href = "/")}>
-              Continue offline
-            </Button>
+        <form className="space-y-3" onSubmit={submitEmail}>
+          {mode === "signup" && (
+            <div className="grid gap-2">
+              <Label htmlFor="name">Name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Alex"
+                autoComplete="name"
+              />
+            </div>
+          )}
+          <div className="grid gap-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
           </div>
-        )}
+          <div className="grid gap-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              autoComplete={
+                mode === "signup" ? "new-password" : "current-password"
+              }
+            />
+          </div>
+          <Button className="w-full" size="lg" type="submit" disabled={busy}>
+            {busy
+              ? "Working…"
+              : mode === "signup"
+                ? "Create Forge account"
+                : "Sign in"}
+          </Button>
+        </form>
 
         {providers?.google && (
-          <Button
-            className="w-full"
-            size="lg"
-            onClick={() => start("google")}
-          >
-            Continue with Google
-          </Button>
+          <>
+            <div className="relative py-1 text-center text-xs text-muted-foreground">
+              <span className="bg-white/75 px-2">or</span>
+            </div>
+            <Button
+              className="w-full"
+              size="lg"
+              variant="outline"
+              type="button"
+              onClick={startGoogle}
+            >
+              Continue with Google
+            </Button>
+          </>
         )}
 
-        {providers?.apple && (
-          <Button
-            className="w-full"
-            size="lg"
-            variant="outline"
-            onClick={() => start("apple")}
-          >
-            Continue with Apple
-          </Button>
-        )}
+        <Button
+          className="w-full"
+          variant="ghost"
+          type="button"
+          onClick={() => {
+            window.location.href = "/";
+          }}
+        >
+          Continue offline
+        </Button>
 
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
 
       <p className="forge-rise forge-rise-delay-2 mt-6 text-xs leading-relaxed text-muted-foreground">
-        Forge stores your nutrition log, weigh-ins, custom foods, and targets in
-        your account — not on someone else&apos;s phone cache.
+        Signed-in data syncs to your Forge account in the database. Offline mode
+        keeps everything on this device only.
       </p>
     </div>
   );
