@@ -47,46 +47,34 @@ const ACTIVITY_OPTIONS = [
   {
     value: "sedentary" as const,
     label: "Sedentary",
-    description: "Desk work, little formal exercise",
+    description: "Mostly sitting",
   },
   {
     value: "light" as const,
-    label: "Lightly active",
-    description: "Easy walks or training 1–3 days/week",
+    label: "Light",
+    description: "1–3 easy days/week",
   },
   {
     value: "moderate" as const,
-    label: "Moderately active",
-    description: "Training about 3–5 days/week",
+    label: "Moderate",
+    description: "3–5 training days",
   },
   {
     value: "active" as const,
     label: "Active",
-    description: "Hard training most days",
+    description: "Hard most days",
   },
   {
     value: "very_active" as const,
     label: "Very active",
-    description: "Physical job or two-a-days",
+    description: "Physical job / 2-a-days",
   },
 ];
 
 const GOAL_OPTIONS = [
-  {
-    value: "lose" as const,
-    label: "Lose",
-    description: "Reduce body fat",
-  },
-  {
-    value: "maintain" as const,
-    label: "Maintain",
-    description: "Hold current weight",
-  },
-  {
-    value: "gain" as const,
-    label: "Gain",
-    description: "Build weight intentionally",
-  },
+  { value: "lose" as const, label: "Lose" },
+  { value: "maintain" as const, label: "Maintain" },
+  { value: "gain" as const, label: "Gain" },
 ];
 
 export function Onboarding() {
@@ -231,22 +219,8 @@ export function Onboarding() {
 
   const heightConfig =
     units === "imperial"
-      ? {
-          label: "Height",
-          unitLabel: "in",
-          min: 55,
-          max: 84,
-          step: 1,
-          presets: [62, 65, 68, 70, 72, 74],
-        }
-      : {
-          label: "Height",
-          unitLabel: "cm",
-          min: 140,
-          max: 210,
-          step: 1,
-          presets: [160, 165, 170, 175, 180, 185],
-        };
+      ? { label: "Height", unitLabel: "in", min: 55, max: 84, step: 1 }
+      : { label: "Height", unitLabel: "cm", min: 140, max: 210, step: 1 };
 
   const weightConfig =
     units === "imperial"
@@ -256,8 +230,6 @@ export function Onboarding() {
           min: 90,
           max: 400,
           step: 1,
-          railStep: 2,
-          presets: [120, 140, 160, 180, 200, 220],
         }
       : {
           label: "Current weight",
@@ -265,8 +237,6 @@ export function Onboarding() {
           min: 40,
           max: 180,
           step: 0.5,
-          railStep: 1,
-          presets: [55, 65, 75, 85, 95, 105],
         };
 
   const rateConfig =
@@ -277,7 +247,6 @@ export function Onboarding() {
           min: 0.5,
           max: 2,
           step: 0.25,
-          presets: [0.5, 0.75, 1, 1.25, 1.5],
         }
       : {
           label: "Weekly rate",
@@ -285,24 +254,22 @@ export function Onboarding() {
           min: 0.2,
           max: 1,
           step: 0.05,
-          railStep: 0.05,
-          presets: [0.25, 0.4, 0.5, 0.6, 0.75],
         };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-1 py-4 md:px-2 md:py-8">
-      <div className="forge-rise mb-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-1 py-4 md:px-2 md:py-6">
+      <div className="forge-rise mb-5">
         <p className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-primary">
           Forge
         </p>
-        <p className="mt-2 max-w-sm text-muted-foreground">
+        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
           {displayName
-            ? `Welcome, ${displayName}. Tell us about your body and goals so Forge can set targets from your data — not guesses.`
-            : "Tell us about your body and goals so Forge can set targets from your data — not guesses."}
+            ? `Welcome, ${displayName}. Set your profile from your own numbers — nothing is guessed for you.`
+            : "Set your profile from your own numbers — nothing is guessed for you."}
         </p>
       </div>
 
-      <div className="mb-6 flex gap-2">
+      <div className="mb-5 flex gap-2">
         {STEPS.map((label, i) => (
           <div key={label} className="flex-1">
             <div
@@ -317,14 +284,16 @@ export function Onboarding() {
         ))}
       </div>
 
-      <div className="forge-rise flex flex-1 flex-col gap-5">
+      <div className="forge-rise flex flex-1 flex-col gap-4">
         {step === 0 && (
           <>
             {hasAccountName ? (
-              <div className="rounded-2xl border border-border/70 bg-white/70 px-4 py-3 text-sm">
-                <p className="text-xs text-muted-foreground">Signed in as</p>
-                <p className="mt-0.5 font-semibold">{signedInName}</p>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Account:{" "}
+                <span className="font-medium text-foreground">
+                  {signedInName}
+                </span>
+              </p>
             ) : (
               <div className="grid gap-2">
                 <Label htmlFor="onboarding-name">What should we call you?</Label>
@@ -365,7 +334,6 @@ export function Onboarding() {
               min={heightConfig.min}
               max={heightConfig.max}
               step={heightConfig.step}
-              presets={heightConfig.presets}
             />
             <MeasurePicker
               label={weightConfig.label}
@@ -375,8 +343,6 @@ export function Onboarding() {
               min={weightConfig.min}
               max={weightConfig.max}
               step={weightConfig.step}
-              railStep={weightConfig.railStep}
-              presets={weightConfig.presets}
             />
             <ChoiceGroup
               label="Activity level"
@@ -409,9 +375,6 @@ export function Onboarding() {
                 min={rateConfig.min}
                 max={rateConfig.max}
                 step={rateConfig.step}
-                railStep={rateConfig.railStep}
-                presets={rateConfig.presets}
-                emptyHint="Choose how fast to change"
               />
             ) : null}
           </>
