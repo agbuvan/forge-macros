@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BirthdatePicker } from "@/components/birthdate-picker";
 import {
   ChoiceGroup,
+  HeightPicker,
   MeasurePicker,
 } from "@/components/onboarding-controls";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ const UNIT_OPTIONS = [
   {
     value: "imperial" as const,
     label: "Imperial",
-    description: "Pounds and inches",
+    description: "Pounds, feet and inches",
   },
 ];
 
@@ -161,7 +162,11 @@ export function Onboarding() {
     }
     if (current === 1) {
       if (!units) return "Choose units first.";
-      if (height == null) return "Select your height.";
+      if (height == null) {
+        return units === "imperial"
+          ? "Select height in feet and inches."
+          : "Select your height.";
+      }
       if (weight == null) return "Select your current weight.";
       if (!activity) return "Select your activity level.";
       return null;
@@ -247,11 +252,6 @@ export function Onboarding() {
     };
     completeOnboarding(profile, weightKg);
   }
-
-  const heightConfig =
-    units === "imperial"
-      ? { label: "Height", unitLabel: "in", min: 55, max: 84, step: 1 }
-      : { label: "Height", unitLabel: "cm", min: 140, max: 210, step: 1 };
 
   const weightConfig =
     units === "imperial"
@@ -425,14 +425,10 @@ export function Onboarding() {
 
             {step === 1 && units && (
               <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-                <MeasurePicker
-                  label={heightConfig.label}
+                <HeightPicker
+                  units={units}
                   value={height}
                   onChange={setHeight}
-                  unitLabel={heightConfig.unitLabel}
-                  min={heightConfig.min}
-                  max={heightConfig.max}
-                  step={heightConfig.step}
                 />
                 <MeasurePicker
                   label={weightConfig.label}

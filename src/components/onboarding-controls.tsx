@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Units } from "@/lib/types";
 
 export type ChoiceOption<T extends string> = {
   value: T;
@@ -174,6 +175,115 @@ export function MeasurePicker({
           <Plus className="size-5" />
         </Button>
       </div>
+    </div>
+  );
+}
+
+const FEET_OPTIONS = [4, 5, 6, 7] as const;
+const INCH_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+
+/** Height in cm (metric) or total inches (imperial), collected as ft + in when imperial. */
+export function HeightPicker({
+  units,
+  value,
+  onChange,
+}: {
+  units: Units;
+  value: number | null;
+  onChange: (value: number) => void;
+}) {
+  const labelId = useId();
+  const [feet, setFeet] = useState<number | null>(
+    value != null && units === "imperial" ? Math.floor(value / 12) : null,
+  );
+  const [inches, setInches] = useState<number | null>(
+    value != null && units === "imperial" ? value % 12 : null,
+  );
+
+  useEffect(() => {
+    if (value == null) {
+      setFeet(null);
+      setInches(null);
+      return;
+    }
+    if (units === "imperial") {
+      setFeet(Math.floor(value / 12));
+      setInches(value % 12);
+    }
+  }, [units, value]);
+
+  if (units === "metric") {
+    return (
+      <MeasurePicker
+        label="Height"
+        value={value}
+        onChange={onChange}
+        unitLabel="cm"
+        min={140}
+        max={210}
+        step={1}
+      />
+    );
+  }
+
+  function commit(nextFeet: number | null, nextInches: number | null) {
+    setFeet(nextFeet);
+    setInches(nextInches);
+    if (nextFeet != null && nextInches != null) {
+      onChange(nextFeet * 12 + nextInches);
+    }
+  }
+
+  return (
+    <div className="grid gap-2" role="group" aria-labelledby={labelId}>
+      <Label id={labelId}>Height</Label>
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <Select
+            value={feet != null ? String(feet) : undefined}
+            onValueChange={(v) => commit(Number(v), inches)}
+          >
+            <SelectTrigger
+              className="h-11 min-h-11 w-full min-w-0 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
+              aria-label="Height feet"
+            >
+              <SelectValue placeholder="Feet" />
+            </SelectTrigger>
+            <SelectContent>
+              {FEET_OPTIONS.map((ft) => (
+                <SelectItem key={ft} value={String(ft)}>
+                  {ft} ft
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="min-w-0">
+          <Select
+            value={inches != null ? String(inches) : undefined}
+            onValueChange={(v) => commit(feet, Number(v))}
+          >
+            <SelectTrigger
+              className="h-11 min-h-11 w-full min-w-0 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
+              aria-label="Height inches"
+            >
+              <SelectValue placeholder="Inches" />
+            </SelectTrigger>
+            <SelectContent>
+              {INCH_OPTIONS.map((inch) => (
+                <SelectItem key={inch} value={String(inch)}>
+                  {inch} in
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {feet != null && inches != null ? (
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {feet}&apos;{inches}&quot;
+        </p>
+      ) : null}
     </div>
   );
 }

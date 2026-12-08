@@ -20,7 +20,7 @@ import {
   parseBirthdateParts,
   profileAge,
 } from "@/lib/birthdate";
-import { displayHeight, displayWeight, formatHeight } from "@/lib/format";
+import { displayWeight, formatHeight } from "@/lib/format";
 import { clearOfflineMode } from "@/lib/offline-mode";
 import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Units } from "@/lib/types";
@@ -210,10 +210,10 @@ export function SettingsView() {
           />
         </Field>
         <p className="text-xs text-muted-foreground">
-          Current display weight unit sample:{" "}
-          {displayWeight(75, state.profile.units)} / height sample{" "}
-          {displayHeight(175, state.profile.units)}
-          {state.profile.units === "imperial" ? " in" : " cm"}
+          Current display units sample:{" "}
+          {displayWeight(75, state.profile.units)}
+          {state.profile.units === "imperial" ? " lb" : " kg"} /{" "}
+          {formatHeight(175, state.profile.units)}
         </p>
       </section>
 
