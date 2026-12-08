@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
+import { AgePicker } from "@/components/age-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,7 @@ export function Onboarding() {
   const [units, setUnits] = useState<Units | "">("");
   const [name, setName] = useState(signedInName);
   const [sex, setSex] = useState<Sex | "">("");
-  const [age, setAge] = useState("");
+  const [age, setAge] = useState<number | null>(null);
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [activity, setActivity] = useState<ActivityLevel | "">("");
@@ -71,10 +72,9 @@ export function Onboarding() {
       }
       if (!units) return "Choose metric or imperial units.";
       if (!sex) return "Select sex for the BMR estimate.";
-      if (!age.trim()) return "Enter your age.";
-      const ageNum = Number(age);
-      if (!Number.isFinite(ageNum) || ageNum < 13 || ageNum > 120) {
-        return "Enter an age between 13 and 120.";
+      if (age == null) return "Select your age.";
+      if (age < 13 || age > 100) {
+        return "Select an age between 13 and 100.";
       }
       return null;
     }
@@ -118,7 +118,7 @@ export function Onboarding() {
       }
     }
 
-    if (!units || !sex || !activity || !goal) {
+    if (!units || !sex || !activity || !goal || age == null) {
       setError("Finish every step before starting.");
       return;
     }
@@ -135,12 +135,13 @@ export function Onboarding() {
     const rate = Math.abs(Number(weeklyChange));
     const weeklyChangeKg =
       goal === "maintain" ? 0 : goal === "lose" ? -rate : rate;
+    const selectedAge = age;
 
     const profile: Profile = {
       ...DEFAULT_PROFILE,
       name: finalName,
       sex,
-      age: Number(age),
+      age: selectedAge,
       heightCm,
       activity,
       goal,
@@ -226,16 +227,7 @@ export function Onboarding() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Age">
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-                placeholder="Your age"
-                required
-              />
-            </Field>
+            <AgePicker value={age} onChange={setAge} />
           </>
         )}
 
