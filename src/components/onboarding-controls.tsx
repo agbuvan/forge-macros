@@ -240,8 +240,10 @@ export function HeightPicker({
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         <div className="min-w-0">
           <Select
-            value={feet != null ? String(feet) : undefined}
-            onValueChange={(v) => commit(Number(v), inches)}
+            value={feet != null ? `${feet} ft` : null}
+            onValueChange={(v) =>
+              commit(Number(String(v).replace(/\s*ft$/, "")), inches)
+            }
           >
             <SelectTrigger
               className="h-11 min-h-11 w-full min-w-0 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
@@ -251,7 +253,7 @@ export function HeightPicker({
             </SelectTrigger>
             <SelectContent>
               {FEET_OPTIONS.map((ft) => (
-                <SelectItem key={ft} value={String(ft)}>
+                <SelectItem key={ft} value={`${ft} ft`}>
                   {ft} ft
                 </SelectItem>
               ))}
@@ -260,8 +262,10 @@ export function HeightPicker({
         </div>
         <div className="min-w-0">
           <Select
-            value={inches != null ? String(inches) : undefined}
-            onValueChange={(v) => commit(feet, Number(v))}
+            value={inches != null ? `${inches} in` : null}
+            onValueChange={(v) =>
+              commit(feet, Number(String(v).replace(/\s*in$/, "")))
+            }
           >
             <SelectTrigger
               className="h-11 min-h-11 w-full min-w-0 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
@@ -271,7 +275,7 @@ export function HeightPicker({
             </SelectTrigger>
             <SelectContent>
               {INCH_OPTIONS.map((inch) => (
-                <SelectItem key={inch} value={String(inch)}>
+                <SelectItem key={inch} value={`${inch} in`}>
                   {inch} in
                 </SelectItem>
               ))}
