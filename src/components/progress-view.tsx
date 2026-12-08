@@ -62,7 +62,7 @@ export function ProgressView() {
       : null;
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-6 pb-4 md:pb-0">
       <header className="forge-rise pt-2">
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
           Progress
@@ -72,7 +72,7 @@ export function ProgressView() {
         </p>
       </header>
 
-      <section className="forge-rise forge-rise-delay-1 grid grid-cols-2 gap-3">
+      <section className="forge-rise forge-rise-delay-1 forge-stats-grid">
         <Stat
           label="Trend weight"
           value={
@@ -101,86 +101,88 @@ export function ProgressView() {
         />
       </section>
 
-      <section className="forge-rise forge-rise-delay-2 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
-        <h2 className="mb-3 font-semibold">Weight trend</h2>
-        {weightChart.length < 2 ? (
-          <EmptyChart message="Log at least two weigh-ins to see your trend line." />
-        ) : (
-          <div className="h-56 w-full">
+      <div className="forge-panel-grid">
+        <section className="forge-rise forge-rise-delay-2 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
+          <h2 className="mb-3 font-semibold">Weight trend</h2>
+          {weightChart.length < 2 ? (
+            <EmptyChart message="Log at least two weigh-ins to see your trend line." />
+          ) : (
+            <div className="h-56 w-full md:h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={weightChart}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d5e0d6" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis
+                    domain={["dataMin - 1", "dataMax + 1"]}
+                    tick={{ fontSize: 11 }}
+                    width={40}
+                  />
+                  <Tooltip />
+                  <Line
+                    type="monotone"
+                    dataKey="scale"
+                    name="Scale"
+                    stroke="#94a3b8"
+                    strokeWidth={1.5}
+                    dot={{ r: 2 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="trend"
+                    name="Trend"
+                    stroke="#1f6b4a"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </section>
+
+        <section className="forge-rise forge-rise-delay-3 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
+          <h2 className="mb-1 font-semibold">Intake vs expenditure</h2>
+          <p className="mb-3 text-xs text-muted-foreground">
+            {loggedDays} days logged · green is estimated burn
+          </p>
+          <div className="h-56 w-full md:h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={weightChart}>
+              <LineChart data={calorieSeries}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#d5e0d6" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis
-                  domain={["dataMin - 1", "dataMax + 1"]}
-                  tick={{ fontSize: 11 }}
-                  width={40}
-                />
+                <YAxis tick={{ fontSize: 11 }} width={40} />
                 <Tooltip />
                 <Line
                   type="monotone"
-                  dataKey="scale"
-                  name="Scale"
-                  stroke="#94a3b8"
-                  strokeWidth={1.5}
+                  dataKey="intake"
+                  name="Intake"
+                  stroke="#2f8fbf"
+                  strokeWidth={2}
+                  connectNulls={false}
                   dot={{ r: 2 }}
                 />
                 <Line
                   type="monotone"
-                  dataKey="trend"
-                  name="Trend"
+                  dataKey="expenditure"
+                  name="Expenditure"
                   stroke="#1f6b4a"
-                  strokeWidth={2.5}
+                  strokeWidth={2}
+                  dot={false}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="target"
+                  name="Target"
+                  stroke="#d97706"
+                  strokeDasharray="4 4"
+                  strokeWidth={1.5}
                   dot={false}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        )}
-      </section>
-
-      <section className="forge-rise forge-rise-delay-3 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
-        <h2 className="mb-1 font-semibold">Intake vs expenditure</h2>
-        <p className="mb-3 text-xs text-muted-foreground">
-          {loggedDays} days logged · green is estimated burn
-        </p>
-        <div className="h-56 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={calorieSeries}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#d5e0d6" />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} width={40} />
-              <Tooltip />
-              <Line
-                type="monotone"
-                dataKey="intake"
-                name="Intake"
-                stroke="#2f8fbf"
-                strokeWidth={2}
-                connectNulls={false}
-                dot={{ r: 2 }}
-              />
-              <Line
-                type="monotone"
-                dataKey="expenditure"
-                name="Expenditure"
-                stroke="#1f6b4a"
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="target"
-                name="Target"
-                stroke="#d97706"
-                strokeDasharray="4 4"
-                strokeWidth={1.5}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

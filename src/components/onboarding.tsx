@@ -62,7 +62,7 @@ export function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-1 py-4 md:px-2 md:py-8">
       <div className="forge-rise mb-8">
         <p className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-primary">
           Forge

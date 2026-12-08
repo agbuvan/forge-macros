@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { enableOfflineMode } from "@/lib/offline-mode";
 
 interface ProviderStatus {
   configured: boolean;
@@ -12,7 +13,7 @@ interface ProviderStatus {
   google: boolean;
 }
 
-export function LoginView() {
+export function LoginView({ onOffline }: { onOffline?: () => void }) {
   const [providers, setProviders] = useState<ProviderStatus | null>(null);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
@@ -97,14 +98,14 @@ export function LoginView() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-5 py-10">
-      <div className="forge-rise mb-10">
-        <p className="font-[family-name:var(--font-display)] text-5xl font-semibold tracking-tight text-primary">
+    <div className="mx-auto grid min-h-dvh w-full max-w-5xl grid-cols-1 items-center gap-8 px-5 py-10 md:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] md:gap-12">
+      <div className="forge-rise md:pr-4">
+        <p className="font-[family-name:var(--font-display)] text-5xl font-semibold tracking-tight text-primary md:text-6xl">
           Forge
         </p>
-        <p className="mt-3 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Create a Forge account to sync your diary and weight across devices —
-          or keep going offline on this phone.
+        <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
+          Sign in to sync your diary and weight across devices. Offline stays on
+          this device only — choose it deliberately below.
         </p>
       </div>
 
@@ -211,6 +212,11 @@ export function LoginView() {
           variant="ghost"
           type="button"
           onClick={() => {
+            if (onOffline) {
+              onOffline();
+              return;
+            }
+            enableOfflineMode();
             window.location.href = "/";
           }}
         >
@@ -220,9 +226,9 @@ export function LoginView() {
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
 
-      <p className="forge-rise forge-rise-delay-2 mt-6 text-xs leading-relaxed text-muted-foreground">
-        Signed-in data syncs to your Forge account in the database. Offline mode
-        keeps everything on this device only.
+      <p className="forge-rise forge-rise-delay-2 text-xs leading-relaxed text-muted-foreground md:col-span-2">
+        Signed-in data syncs to your Forge account. Offline mode keeps everything
+        on this device only.
       </p>
     </div>
   );

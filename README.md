@@ -4,11 +4,12 @@ Personal adaptive macro tracker — food diary, weight trends, and calorie targe
 
 ## Features
 
-- **Forge accounts** (email + password) with cloud sync
+- **Login-first** home screen (email + password) with cloud sync
 - Optional **Google** sign-in when OAuth secrets are set
+- Explicit **Continue offline** opt-in (never silent)
+- Responsive CSS grid layout: phone bottom nav, tablet/desktop sidebar
 - Adaptive expenditure from intake + trend weight
 - Macro rings, progress charts, export/import backups
-- Offline / this-device mode without an account
 
 ## Run locally
 

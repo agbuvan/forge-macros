@@ -16,6 +16,35 @@ import { TodayView } from "@/components/today-view";
 import { WeightView } from "@/components/weight-view";
 import { useForge } from "@/lib/store";
 
+type TabId = "today" | "progress" | "weight" | "more";
+
+const TABS: {
+  id: TabId;
+  label: string;
+  icon: React.ReactNode;
+}[] = [
+  {
+    id: "today",
+    label: "Today",
+    icon: <UtensilsCrossed className="size-5" />,
+  },
+  {
+    id: "progress",
+    label: "Progress",
+    icon: <ChartLine className="size-5" />,
+  },
+  {
+    id: "weight",
+    label: "Weight",
+    icon: <Scale className="size-5" />,
+  },
+  {
+    id: "more",
+    label: "More",
+    icon: <Settings2 className="size-5" />,
+  },
+];
+
 export function AppShell() {
   const { ready, state, activeTab, setActiveTab } = useForge();
   const [quickLogOpen, setQuickLogOpen] = useState(false);
@@ -35,32 +64,70 @@ export function AppShell() {
   }
 
   if (!state.profile.onboardingComplete) {
-    return <Onboarding />;
+    return (
+      <div className="forge-app-frame">
+        <Onboarding />
+      </div>
+    );
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-4">
-      <main className="flex-1">
-        {activeTab === "today" && <TodayView />}
-        {activeTab === "progress" && <ProgressView />}
-        {activeTab === "weight" && <WeightView />}
-        {activeTab === "more" && <SettingsView />}
+    <div className="forge-app-shell">
+      <aside className="forge-sidebar" aria-label="Primary">
+        <div className="forge-sidebar-brand">
+          <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-primary">
+            Forge
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Adaptive macros
+          </p>
+        </div>
+        <nav className="forge-sidebar-nav">
+          {TABS.map((tab) => (
+            <NavButton
+              key={tab.id}
+              label={tab.label}
+              active={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              icon={tab.icon}
+              layout="side"
+            />
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={() => setQuickLogOpen(true)}
+          className="mt-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:brightness-105"
+        >
+          <CirclePlus className="size-5" />
+          Log food
+        </button>
+      </aside>
+
+      <main className="forge-main">
+        <div className="forge-main-inner">
+          {activeTab === "today" && <TodayView />}
+          {activeTab === "progress" && <ProgressView />}
+          {activeTab === "weight" && <WeightView />}
+          {activeTab === "more" && <SettingsView />}
+        </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-lg items-end justify-between px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          <NavButton
-            label="Today"
-            active={activeTab === "today"}
-            onClick={() => setActiveTab("today")}
-            icon={<UtensilsCrossed className="size-5" />}
-          />
-          <NavButton
-            label="Progress"
-            active={activeTab === "progress"}
-            onClick={() => setActiveTab("progress")}
-            icon={<ChartLine className="size-5" />}
-          />
+      <nav
+        className="forge-mobile-nav"
+        aria-label="Primary mobile"
+      >
+        <div className="forge-mobile-nav-inner">
+          {TABS.slice(0, 2).map((tab) => (
+            <NavButton
+              key={tab.id}
+              label={tab.label}
+              active={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              icon={tab.icon}
+              layout="bottom"
+            />
+          ))}
           <button
             type="button"
             aria-label="Quick add food"
@@ -69,18 +136,16 @@ export function AppShell() {
           >
             <CirclePlus className="size-7" />
           </button>
-          <NavButton
-            label="Weight"
-            active={activeTab === "weight"}
-            onClick={() => setActiveTab("weight")}
-            icon={<Scale className="size-5" />}
-          />
-          <NavButton
-            label="More"
-            active={activeTab === "more"}
-            onClick={() => setActiveTab("more")}
-            icon={<Settings2 className="size-5" />}
-          />
+          {TABS.slice(2).map((tab) => (
+            <NavButton
+              key={tab.id}
+              label={tab.label}
+              active={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              icon={tab.icon}
+              layout="bottom"
+            />
+          ))}
         </div>
       </nav>
 
@@ -94,12 +159,31 @@ function NavButton({
   active,
   onClick,
   icon,
+  layout,
 }: {
   label: string;
   active: boolean;
   onClick: () => void;
   icon: React.ReactNode;
+  layout: "bottom" | "side";
 }) {
+  if (layout === "side") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition ${
+          active
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+        }`}
+      >
+        {icon}
+        {label}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"

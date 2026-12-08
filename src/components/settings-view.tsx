@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { displayHeight, displayWeight, formatHeight } from "@/lib/format";
+import { clearOfflineMode } from "@/lib/offline-mode";
 import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Units } from "@/lib/types";
 
@@ -63,7 +64,7 @@ export function SettingsView() {
   }
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-6 pb-4 md:pb-0">
       <header className="forge-rise pt-2">
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
           More
@@ -75,7 +76,7 @@ export function SettingsView() {
 
       <section className="forge-rise forge-rise-delay-1 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
         <h2 className="mb-3 font-semibold">Live targets</h2>
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="forge-stats-grid text-sm">
           <Target label="Expenditure" value={`${Math.round(expenditure)} kcal`} />
           <Target label="Calories" value={`${Math.round(targets.calories)} kcal`} />
           <Target label="Protein" value={`${Math.round(targets.protein)} g`} />
@@ -88,6 +89,7 @@ export function SettingsView() {
         </div>
       </section>
 
+      <div className="forge-panel-grid">
       <section className="forge-rise forge-rise-delay-2 space-y-4 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
         <h2 className="font-semibold">Profile</h2>
         <Field label="Name">
@@ -193,6 +195,7 @@ export function SettingsView() {
         </p>
       </section>
 
+      <div className="space-y-6">
       <section className="forge-rise forge-rise-delay-3 space-y-3 rounded-3xl border border-border/70 bg-white/75 p-4 shadow-sm backdrop-blur">
         <h2 className="font-semibold">Account</h2>
         {session?.user ? (
@@ -204,7 +207,7 @@ export function SettingsView() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={() => signOut({ callbackUrl: "/" })}
             >
               Sign out
             </Button>
@@ -219,7 +222,8 @@ export function SettingsView() {
               className="w-full"
               variant="outline"
               onClick={() => {
-                window.location.href = "/login";
+                clearOfflineMode();
+                window.location.href = "/";
               }}
             >
               Sign in / create account
@@ -263,6 +267,8 @@ export function SettingsView() {
           </p>
         )}
       </section>
+      </div>
+      </div>
     </div>
   );
 }

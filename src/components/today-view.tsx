@@ -40,12 +40,15 @@ export function TodayView() {
   }
 
   return (
-    <div className="space-y-6 pb-28">
-      <header className="forge-rise flex items-center justify-between pt-2">
+    <div className="space-y-6 pb-4 md:pb-0">
+      <header className="forge-rise flex flex-wrap items-center justify-between gap-3 pt-2">
         <div>
-          <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-primary">
+          <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-primary md:hidden">
             Forge
           </p>
+          <h1 className="hidden font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight md:block">
+            Today
+          </h1>
           <p className="text-sm text-muted-foreground">
             {goalLabel(state.profile)} · Exp {Math.round(expenditure)} kcal
           </p>
@@ -78,80 +81,82 @@ export function TodayView() {
         </div>
       </header>
 
-      <section className="forge-rise forge-rise-delay-1 rounded-3xl border border-border/70 bg-white/75 p-5 shadow-sm backdrop-blur">
-        <MacroRings intake={intake} targets={targets} />
-        <div className="mt-2 text-center text-sm text-muted-foreground">
-          {Math.round(intake.calories)} / {formatKcal(targets.calories)} target
-        </div>
-        <div className="mt-5">
-          <MacroBars intake={intake} targets={targets} />
-        </div>
-      </section>
+      <div className="forge-today-grid">
+        <section className="forge-rise forge-rise-delay-1 rounded-3xl border border-border/70 bg-white/75 p-5 shadow-sm backdrop-blur">
+          <MacroRings intake={intake} targets={targets} />
+          <div className="mt-2 text-center text-sm text-muted-foreground">
+            {Math.round(intake.calories)} / {formatKcal(targets.calories)} target
+          </div>
+          <div className="mt-5">
+            <MacroBars intake={intake} targets={targets} />
+          </div>
+        </section>
 
-      <section className="forge-rise forge-rise-delay-2 space-y-3">
-        {MEALS.map((meal) => {
-          const entries = mealEntries(state.diary, selectedDate, meal.id);
-          const totals = mealTotals(entries);
-          return (
-            <div
-              key={meal.id}
-              className="rounded-2xl border border-border/70 bg-white/65 p-4 backdrop-blur"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h2 className="font-semibold">{meal.label}</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {entries.length === 0
-                      ? "Nothing logged"
-                      : `${Math.round(totals.calories)} kcal · P ${Math.round(totals.protein)} · C ${Math.round(totals.carbs)} · F ${Math.round(totals.fat)}`}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => openLogger(meal.id)}
-                >
-                  <Plus />
-                  Add
-                </Button>
-              </div>
-              <div className="space-y-2">
-                {entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="flex items-start gap-3 rounded-xl bg-secondary/40 px-3 py-2.5"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {entry.foodName}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {entry.servings} × {entry.servingLabel}
-                      </p>
-                    </div>
-                    <div className="text-right text-xs">
-                      <p className="font-medium">
-                        {Math.round(entry.macros.calories)}
-                      </p>
-                      <p className="text-muted-foreground">
-                        {Math.round(entry.macros.protein)}p
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Remove"
-                      className="rounded-md p-1 text-muted-foreground hover:bg-white hover:text-destructive"
-                      onClick={() => removeDiaryEntry(entry.id)}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+        <section className="forge-rise forge-rise-delay-2 forge-meal-grid">
+          {MEALS.map((meal) => {
+            const entries = mealEntries(state.diary, selectedDate, meal.id);
+            const totals = mealTotals(entries);
+            return (
+              <div
+                key={meal.id}
+                className="rounded-2xl border border-border/70 bg-white/65 p-4 backdrop-blur"
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="font-semibold">{meal.label}</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {entries.length === 0
+                        ? "Nothing logged"
+                        : `${Math.round(totals.calories)} kcal · P ${Math.round(totals.protein)} · C ${Math.round(totals.carbs)} · F ${Math.round(totals.fat)}`}
+                    </p>
                   </div>
-                ))}
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => openLogger(meal.id)}
+                  >
+                    <Plus />
+                    Add
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  {entries.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-start gap-3 rounded-xl bg-secondary/40 px-3 py-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">
+                          {entry.foodName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {entry.servings} × {entry.servingLabel}
+                        </p>
+                      </div>
+                      <div className="text-right text-xs">
+                        <p className="font-medium">
+                          {Math.round(entry.macros.calories)}
+                        </p>
+                        <p className="text-muted-foreground">
+                          {Math.round(entry.macros.protein)}p
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Remove"
+                        className="rounded-md p-1 text-muted-foreground hover:bg-white hover:text-destructive"
+                        onClick={() => removeDiaryEntry(entry.id)}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </section>
+            );
+          })}
+        </section>
+      </div>
 
       <FoodLogger
         open={loggerOpen}
