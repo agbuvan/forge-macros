@@ -37,9 +37,7 @@ export function ChoiceGroup<T extends string>({
       <Label id={labelId}>{label}</Label>
       <div
         className={`grid gap-2 ${
-          columns === 3
-            ? "grid-cols-3"
-            : "grid-cols-1 sm:grid-cols-2"
+          columns === 3 ? "grid-cols-3" : "grid-cols-2"
         }`}
       >
         {options.map((option) => {
@@ -50,15 +48,17 @@ export function ChoiceGroup<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              className={`min-h-12 rounded-2xl border px-3 py-2.5 text-left transition ${
+              className={`min-h-11 rounded-xl border px-2.5 py-2 text-left transition sm:min-h-12 sm:rounded-2xl sm:px-3 sm:py-2.5 ${
                 selected
                   ? "border-primary bg-accent text-accent-foreground"
                   : "border-border/80 bg-white/70 hover:bg-muted/70"
               }`}
             >
-              <span className="block text-sm font-semibold">{option.label}</span>
+              <span className="block text-sm font-semibold leading-tight">
+                {option.label}
+              </span>
               {option.description ? (
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground sm:text-xs">
                   {option.description}
                 </span>
               ) : null}
@@ -128,7 +128,7 @@ export function MeasurePicker({
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-12 shrink-0 rounded-2xl"
+          className="size-11 shrink-0 rounded-xl sm:size-12 sm:rounded-2xl"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={value == null || value <= min}
           onClick={() => value != null && setValue(value - step)}
@@ -141,7 +141,7 @@ export function MeasurePicker({
           onValueChange={(v) => setValue(Number(v))}
         >
           <SelectTrigger
-            className="h-12 min-h-12 flex-1 rounded-2xl text-base"
+            className="h-11 min-h-11 flex-1 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
             aria-labelledby={labelId}
           >
             <SelectValue placeholder={`Select ${label.toLowerCase()}`} />
@@ -162,7 +162,7 @@ export function MeasurePicker({
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-12 shrink-0 rounded-2xl"
+          className="size-11 shrink-0 rounded-xl sm:size-12 sm:rounded-2xl"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={value == null || value >= max}
           onClick={() => value != null && setValue(value + step)}

@@ -64,11 +64,7 @@ export function AppShell() {
   }
 
   if (!state.profile.onboardingComplete) {
-    return (
-      <div className="forge-app-frame">
-        <Onboarding />
-      </div>
-    );
+    return <Onboarding />;
   }
 
   return (

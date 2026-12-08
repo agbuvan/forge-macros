@@ -257,45 +257,45 @@ export function Onboarding() {
         };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-1 py-4 md:px-2 md:py-6">
-      <div className="forge-rise mb-5">
-        <p className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-primary">
+    <div className="mx-auto w-full max-w-lg px-4 pb-6 pt-3 sm:max-w-xl sm:px-5 sm:pt-5">
+      <header className="forge-rise mb-4">
+        <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
           Forge
         </p>
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+        <p className="mt-1 text-sm leading-snug text-muted-foreground">
           {displayName
-            ? `Welcome, ${displayName}. Set your profile from your own numbers — nothing is guessed for you.`
-            : "Set your profile from your own numbers — nothing is guessed for you."}
+            ? `Welcome, ${displayName}. Set your profile from your numbers.`
+            : "Set your profile from your numbers — nothing is guessed."}
         </p>
-      </div>
+      </header>
 
-      <div className="mb-5 flex gap-2">
+      <div className="mb-4 grid grid-cols-4 gap-1.5">
         {STEPS.map((label, i) => (
-          <div key={label} className="flex-1">
+          <div key={label}>
             <div
-              className={`h-1.5 rounded-full transition-colors ${
+              className={`h-1 rounded-full transition-colors ${
                 i <= step ? "bg-primary" : "bg-border"
               }`}
             />
-            <p className="mt-2 text-[11px] font-medium text-muted-foreground">
+            <p className="mt-1.5 text-[10px] font-medium text-muted-foreground sm:text-[11px]">
               {label}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="forge-rise flex flex-1 flex-col gap-4">
+      <div className="forge-rise grid gap-3 sm:gap-4">
         {step === 0 && (
-          <>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {hasAccountName ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground sm:col-span-2">
                 Account:{" "}
                 <span className="font-medium text-foreground">
                   {signedInName}
                 </span>
               </p>
             ) : (
-              <div className="grid gap-2">
+              <div className="grid gap-2 sm:col-span-2">
                 <Label htmlFor="onboarding-name">What should we call you?</Label>
                 <Input
                   id="onboarding-name"
@@ -304,7 +304,7 @@ export function Onboarding() {
                   placeholder="First and last name"
                   autoFocus
                   required
-                  className="min-h-12"
+                  className="min-h-11"
                 />
               </div>
             )}
@@ -320,12 +320,14 @@ export function Onboarding() {
               onChange={setSex}
               options={SEX_OPTIONS}
             />
-            <AgePicker value={age} onChange={setAge} />
-          </>
+            <div className="sm:col-span-2">
+              <AgePicker value={age} onChange={setAge} />
+            </div>
+          </div>
         )}
 
         {step === 1 && units && (
-          <>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <MeasurePicker
               label={heightConfig.label}
               value={height}
@@ -344,18 +346,20 @@ export function Onboarding() {
               max={weightConfig.max}
               step={weightConfig.step}
             />
-            <ChoiceGroup
-              label="Activity level"
-              value={activity}
-              onChange={setActivity}
-              options={ACTIVITY_OPTIONS}
-              columns={2}
-            />
-          </>
+            <div className="sm:col-span-2">
+              <ChoiceGroup
+                label="Activity level"
+                value={activity}
+                onChange={setActivity}
+                options={ACTIVITY_OPTIONS}
+                columns={2}
+              />
+            </div>
+          </div>
         )}
 
         {step === 2 && (
-          <>
+          <div className="grid gap-3 sm:gap-4">
             <ChoiceGroup
               label="Primary goal"
               value={goal}
@@ -377,12 +381,12 @@ export function Onboarding() {
                 step={rateConfig.step}
               />
             ) : null}
-          </>
+          </div>
         )}
 
         {step === 3 && (
-          <div className="rounded-2xl border border-border/80 bg-white/70 p-5 shadow-sm backdrop-blur">
-            <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
+          <div className="rounded-2xl border border-border/80 bg-white/70 p-4 shadow-sm backdrop-blur sm:p-5">
+            <p className="font-[family-name:var(--font-display)] text-xl font-semibold sm:text-2xl">
               You&apos;re set{displayName ? `, ${displayName}` : ""}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -390,7 +394,7 @@ export function Onboarding() {
               your trend weight responds to intake, then adapts your calorie
               target from that data.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-foreground/80">
+            <ul className="mt-3 space-y-1.5 text-sm text-foreground/80">
               <li>• Food diary with common foods + custom entries</li>
               <li>• Adaptive TDEE from weight trend + intake</li>
               <li>• Protein / carb / fat targets that follow your goal</li>
@@ -406,7 +410,7 @@ export function Onboarding() {
         )}
       </div>
 
-      <div className="mt-8 flex gap-3">
+      <div className="mt-5 flex gap-2 sm:mt-6 sm:gap-3">
         {step > 0 && (
           <Button variant="outline" className="min-h-11 flex-1" onClick={back}>
             Back

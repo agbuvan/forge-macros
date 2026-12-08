@@ -106,18 +106,18 @@ export function LoginView({ onOffline }: { onOffline?: () => void }) {
   }
 
   return (
-    <div className="mx-auto grid min-h-dvh w-full max-w-5xl grid-cols-1 items-center gap-8 px-5 py-10 md:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] md:gap-12">
+    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-5 sm:py-8 md:min-h-dvh md:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] md:items-center md:gap-10 md:py-10">
       <div className="forge-rise md:pr-4">
-        <p className="font-[family-name:var(--font-display)] text-5xl font-semibold tracking-tight text-primary md:text-6xl">
+        <p className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-primary sm:text-5xl md:text-6xl">
           Forge
         </p>
-        <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">
           Sign in to sync your diary and weight across devices. Offline stays on
           this device only — choose it deliberately below.
         </p>
       </div>
 
-      <div className="forge-rise forge-rise-delay-1 space-y-4 rounded-3xl border border-border/80 bg-white/75 p-5 shadow-sm backdrop-blur">
+      <div className="forge-rise forge-rise-delay-1 space-y-3 rounded-3xl border border-border/80 bg-white/75 p-4 shadow-sm backdrop-blur sm:space-y-4 sm:p-5">
         <div className="flex gap-2">
           <button
             type="button"

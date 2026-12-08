@@ -41,7 +41,7 @@ export function AgePicker({ value, onChange }: AgePickerProps) {
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-12 shrink-0 rounded-2xl"
+          className="size-11 shrink-0 rounded-xl sm:size-12 sm:rounded-2xl"
           aria-label="Decrease age"
           disabled={value == null || value <= MIN_AGE}
           onClick={() => value != null && setAge(value - 1)}
@@ -54,7 +54,7 @@ export function AgePicker({ value, onChange }: AgePickerProps) {
           onValueChange={(v) => setAge(Number(v))}
         >
           <SelectTrigger
-            className="h-12 min-h-12 flex-1 rounded-2xl text-base"
+            className="h-11 min-h-11 flex-1 rounded-xl text-base sm:h-12 sm:min-h-12 sm:rounded-2xl"
             aria-labelledby={labelId}
           >
             <SelectValue placeholder="Select your age" />
@@ -72,7 +72,7 @@ export function AgePicker({ value, onChange }: AgePickerProps) {
           type="button"
           variant="outline"
           size="icon-lg"
-          className="size-12 shrink-0 rounded-2xl"
+          className="size-11 shrink-0 rounded-xl sm:size-12 sm:rounded-2xl"
           aria-label="Increase age"
           disabled={value == null || value >= MAX_AGE}
           onClick={() => value != null && setAge(value + 1)}
