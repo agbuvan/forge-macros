@@ -122,7 +122,7 @@ export const DEFAULT_PROFILE: Profile = {
   heightCm: 175,
   activity: "moderate",
   goal: "lose",
-  weeklyChangeKg: -0.5,
+  weeklyChangeKg: -0.45,
   proteinPerKg: 2.0,
   fatPerKg: 0.8,
   units: "metric",

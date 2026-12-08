@@ -180,9 +180,10 @@ export function goalLabel(profile: Profile): string {
   if (profile.goal === "maintain" || Math.abs(profile.weeklyChangeKg) < 0.05) {
     return "Maintain";
   }
-  const rate = Math.abs(profile.weeklyChangeKg);
-  const unit = "kg/wk";
-  return profile.weeklyChangeKg < 0
-    ? `Cut · ${rate.toFixed(1)} ${unit}`
-    : `Gain · ${rate.toFixed(1)} ${unit}`;
+  const abs = Math.abs(profile.weeklyChangeKg);
+  const rate =
+    profile.units === "imperial"
+      ? `${(abs * 2.20462262).toFixed(1)} lb/wk`
+      : `${abs.toFixed(2)} kg/wk`;
+  return profile.weeklyChangeKg < 0 ? `Cut · ${rate}` : `Gain · ${rate}`;
 }

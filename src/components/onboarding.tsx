@@ -6,7 +6,6 @@ import { BirthdatePicker } from "@/components/birthdate-picker";
 import {
   ChoiceGroup,
   HeightPicker,
-  MeasurePicker,
 } from "@/components/onboarding-controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +19,11 @@ import { cmFromInput, kgFromInput } from "@/lib/format";
 import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Profile, Sex, Units } from "@/lib/types";
 import { DEFAULT_PROFILE } from "@/lib/types";
+import {
+  formatWeeklyRate,
+  recommendedWeeklyChangeKg,
+  weeklyRateExplanation,
+} from "@/lib/weekly-change";
 
 const STEPS = ["You", "Body", "Goal", "Ready"] as const;
 
@@ -78,15 +82,27 @@ const ACTIVITY_OPTIONS = [
 ];
 
 const GOAL_OPTIONS = [
-  { value: "lose" as const, label: "Lose" },
-  { value: "maintain" as const, label: "Maintain" },
-  { value: "gain" as const, label: "Gain" },
+  {
+    value: "lose" as const,
+    label: "Lose",
+    description: "Gradual fat loss pace",
+  },
+  {
+    value: "maintain" as const,
+    label: "Maintain",
+    description: "Hold current weight",
+  },
+  {
+    value: "gain" as const,
+    label: "Gain",
+    description: "Modest lean bulk pace",
+  },
 ];
 
 const STEP_COPY = [
   "Units, sex, and date of birth",
   "Height, weight, and activity",
-  "Goal and weekly rate",
+  "Goal — rate is set for you",
   "Review and start tracking",
 ] as const;
 
@@ -110,10 +126,9 @@ export function Onboarding() {
   const [birthMonth, setBirthMonth] = useState<number | null>(null);
   const [birthDay, setBirthDay] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
-  const [weight, setWeight] = useState<number | null>(null);
+  const [weightText, setWeightText] = useState("");
   const [activity, setActivity] = useState<ActivityLevel | null>(null);
   const [goal, setGoal] = useState<GoalType | null>(null);
-  const [weeklyChange, setWeeklyChange] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -125,10 +140,15 @@ export function Onboarding() {
   function chooseUnits(next: Units) {
     if (units && next !== units) {
       setHeight(null);
-      setWeight(null);
-      setWeeklyChange(null);
+      setWeightText("");
     }
     setUnits(next);
+  }
+
+  function parseWeightInput(): number | null {
+    const n = Number(weightText.trim());
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return n;
   }
 
   function next() {
@@ -167,15 +187,20 @@ export function Onboarding() {
           ? "Select height in feet and inches."
           : "Select your height.";
       }
-      if (weight == null) return "Select your current weight.";
+      const weight = parseWeightInput();
+      if (weight == null) return "Enter your current weight.";
+      const min = units === "imperial" ? 70 : 30;
+      const max = units === "imperial" ? 450 : 250;
+      if (weight < min || weight > max) {
+        return units === "imperial"
+          ? `Enter a weight between ${min} and ${max} lb.`
+          : `Enter a weight between ${min} and ${max} kg.`;
+      }
       if (!activity) return "Select your activity level.";
       return null;
     }
     if (current === 2) {
       if (!goal) return "Choose a primary goal.";
-      if (goal !== "maintain" && weeklyChange == null) {
-        return "Select a weekly rate for your goal.";
-      }
       return null;
     }
     return null;
@@ -191,6 +216,7 @@ export function Onboarding() {
       }
     }
 
+    const weight = parseWeightInput();
     if (
       !units ||
       !sex ||
@@ -217,12 +243,6 @@ export function Onboarding() {
       return;
     }
 
-    if (goal !== "maintain" && weeklyChange == null) {
-      setError("Select a weekly rate for your goal.");
-      setStep(2);
-      return;
-    }
-
     const derivedAge = ageFromBirthdate(birthdate);
     if (derivedAge == null) {
       setError("Select a valid date of birth.");
@@ -232,10 +252,7 @@ export function Onboarding() {
 
     const heightCm = cmFromInput(height, units);
     const weightKg = kgFromInput(weight, units);
-    const rate = weeklyChange == null ? 0 : Math.abs(weeklyChange);
-    const rateKg = units === "imperial" ? rate / 2.20462262 : rate;
-    const weeklyChangeKg =
-      goal === "maintain" ? 0 : goal === "lose" ? -rateKg : rateKg;
+    const weeklyChangeKg = recommendedWeeklyChangeKg(goal, weightKg);
 
     const profile: Profile = {
       ...DEFAULT_PROFILE,
@@ -253,39 +270,15 @@ export function Onboarding() {
     completeOnboarding(profile, weightKg);
   }
 
-  const weightConfig =
-    units === "imperial"
-      ? {
-          label: "Current weight",
-          unitLabel: "lb",
-          min: 90,
-          max: 400,
-          step: 1,
-        }
-      : {
-          label: "Current weight",
-          unitLabel: "kg",
-          min: 40,
-          max: 180,
-          step: 0.5,
-        };
-
-  const rateConfig =
-    units === "imperial"
-      ? {
-          label: "Weekly rate",
-          unitLabel: "lb / week",
-          min: 0.5,
-          max: 2,
-          step: 0.25,
-        }
-      : {
-          label: "Weekly rate",
-          unitLabel: "kg / week",
-          min: 0.2,
-          max: 1,
-          step: 0.05,
-        };
+  const weightUnit = units === "imperial" ? "lb" : "kg";
+  const previewWeightKg =
+    units && parseWeightInput() != null
+      ? kgFromInput(parseWeightInput()!, units)
+      : null;
+  const previewRateKg =
+    goal && previewWeightKg != null
+      ? recommendedWeeklyChangeKg(goal, previewWeightKg)
+      : null;
 
   return (
     <div className="min-h-dvh w-full px-4 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
@@ -430,15 +423,24 @@ export function Onboarding() {
                   value={height}
                   onChange={setHeight}
                 />
-                <MeasurePicker
-                  label={weightConfig.label}
-                  value={weight}
-                  onChange={setWeight}
-                  unitLabel={weightConfig.unitLabel}
-                  min={weightConfig.min}
-                  max={weightConfig.max}
-                  step={weightConfig.step}
-                />
+                <div className="grid gap-2">
+                  <Label htmlFor="onboarding-weight">
+                    Current weight ({weightUnit})
+                  </Label>
+                  <Input
+                    id="onboarding-weight"
+                    type="number"
+                    inputMode="decimal"
+                    step={units === "imperial" ? "0.5" : "0.1"}
+                    min={units === "imperial" ? 70 : 30}
+                    max={units === "imperial" ? 450 : 250}
+                    value={weightText}
+                    onChange={(e) => setWeightText(e.target.value)}
+                    placeholder={units === "imperial" ? "e.g. 185" : "e.g. 84"}
+                    className="min-h-12 text-base"
+                    autoComplete="off"
+                  />
+                </div>
                 <div className="lg:col-span-2">
                   <ChoiceGroup
                     label="Activity level"
@@ -451,31 +453,30 @@ export function Onboarding() {
               </div>
             )}
 
-            {step === 2 && (
-              <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-                <div className="lg:col-span-2">
-                  <ChoiceGroup
-                    label="Primary goal"
-                    value={goal}
-                    onChange={(nextGoal) => {
-                      setGoal(nextGoal);
-                      if (nextGoal === "maintain") setWeeklyChange(null);
-                    }}
-                    options={GOAL_OPTIONS}
-                    columns={3}
-                  />
-                </div>
-                {goal && goal !== "maintain" && units ? (
-                  <div className="lg:col-span-2 lg:max-w-md">
-                    <MeasurePicker
-                      label={rateConfig.label}
-                      value={weeklyChange}
-                      onChange={setWeeklyChange}
-                      unitLabel={rateConfig.unitLabel}
-                      min={rateConfig.min}
-                      max={rateConfig.max}
-                      step={rateConfig.step}
-                    />
+            {step === 2 && units && (
+              <div className="grid gap-4 lg:gap-5">
+                <ChoiceGroup
+                  label="Primary goal"
+                  value={goal}
+                  onChange={setGoal}
+                  options={GOAL_OPTIONS}
+                  columns={3}
+                />
+                {goal ? (
+                  <div className="rounded-2xl border border-border/70 bg-secondary/35 p-4 sm:p-5">
+                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                      Weekly pace
+                    </p>
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight">
+                      {goal === "maintain"
+                        ? "Hold steady"
+                        : previewRateKg != null
+                          ? `${goal === "lose" ? "Lose" : "Gain"} ${formatWeeklyRate(previewRateKg, units)}`
+                          : "Enter weight on the Body step"}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {weeklyRateExplanation(goal)}
+                    </p>
                   </div>
                 ) : null}
               </div>
@@ -496,8 +497,11 @@ export function Onboarding() {
                 <ul className="space-y-2 rounded-2xl border border-border/70 bg-white/70 p-5 text-sm text-foreground/85">
                   <li>• Food diary with common foods + custom entries</li>
                   <li>• Adaptive TDEE from weight trend + intake</li>
+                  <li>
+                    • Sustainable weekly pace from CDC / ACSM guidance (no
+                    aggressive crash cuts)
+                  </li>
                   <li>• Protein / carb / fat targets that follow your goal</li>
-                  <li>• Export backups anytime</li>
                 </ul>
               </div>
             )}

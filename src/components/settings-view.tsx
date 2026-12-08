@@ -24,6 +24,11 @@ import { displayWeight, formatHeight } from "@/lib/format";
 import { clearOfflineMode } from "@/lib/offline-mode";
 import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Units } from "@/lib/types";
+import {
+  formatWeeklyRate,
+  recommendedWeeklyChangeKg,
+  weeklyRateExplanation,
+} from "@/lib/weekly-change";
 
 export function SettingsView() {
   const { data: session } = useSession();
@@ -33,6 +38,7 @@ export function SettingsView() {
     updateProfile,
     expenditure,
     targets,
+    currentWeightKg,
     exportBackup,
     importBackup,
     resetAll,
@@ -158,11 +164,12 @@ export function SettingsView() {
             value={state.profile.goal}
             onValueChange={(v) => {
               const goal = v as GoalType;
-              const rate = Math.abs(state.profile.weeklyChangeKg) || 0.5;
               updateProfile({
                 goal,
-                weeklyChangeKg:
-                  goal === "maintain" ? 0 : goal === "lose" ? -rate : rate,
+                weeklyChangeKg: recommendedWeeklyChangeKg(
+                  goal,
+                  currentWeightKg ?? 75,
+                ),
               });
             }}
           >
@@ -176,6 +183,18 @@ export function SettingsView() {
             </SelectContent>
           </Select>
         </Field>
+        <p className="text-sm text-muted-foreground">
+          Pace:{" "}
+          <span className="font-medium text-foreground">
+            {state.profile.goal === "maintain"
+              ? "Hold steady"
+              : formatWeeklyRate(
+                  state.profile.weeklyChangeKg,
+                  state.profile.units,
+                )}
+          </span>
+          . {weeklyRateExplanation(state.profile.goal)}
+        </p>
         <Field label="Protein per kg bodyweight">
           <Input
             type="number"
