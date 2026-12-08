@@ -82,6 +82,13 @@ const GOAL_OPTIONS = [
   { value: "gain" as const, label: "Gain" },
 ];
 
+const STEP_COPY = [
+  "Units, sex, and date of birth",
+  "Height, weight, and activity",
+  "Goal and weekly rate",
+  "Review and start tracking",
+] as const;
+
 export function Onboarding() {
   const { data: session } = useSession();
   const { completeOnboarding, state } = useForge();
@@ -221,8 +228,7 @@ export function Onboarding() {
     const heightCm = cmFromInput(height, units);
     const weightKg = kgFromInput(weight, units);
     const rate = weeklyChange == null ? 0 : Math.abs(weeklyChange);
-    const rateKg =
-      units === "imperial" ? rate / 2.20462262 : rate;
+    const rateKg = units === "imperial" ? rate / 2.20462262 : rate;
     const weeklyChangeKg =
       goal === "maintain" ? 0 : goal === "lose" ? -rateKg : rateKg;
 
@@ -282,183 +288,258 @@ export function Onboarding() {
         };
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pb-6 pt-3 sm:max-w-xl sm:px-5 sm:pt-5">
-      <header className="forge-rise mb-4">
-        <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-          Forge
-        </p>
-        <p className="mt-1 text-sm leading-snug text-muted-foreground">
-          {displayName
-            ? `Welcome, ${displayName}. Set your profile from your numbers.`
-            : "Set your profile from your numbers — nothing is guessed."}
-        </p>
-      </header>
+    <div className="min-h-dvh w-full px-4 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:gap-14">
+        <aside className="forge-rise lg:sticky lg:top-8">
+          <p className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-primary lg:text-5xl">
+            Forge
+          </p>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground lg:text-base">
+            {displayName
+              ? `Welcome, ${displayName}. We’ll use your own measurements to set targets — nothing is guessed.`
+              : "We’ll use your own measurements to set targets — nothing is guessed."}
+          </p>
 
-      <div className="mb-4 grid grid-cols-4 gap-1.5">
-        {STEPS.map((label, i) => (
-          <div key={label}>
-            <div
-              className={`h-1 rounded-full transition-colors ${
-                i <= step ? "bg-primary" : "bg-border"
-              }`}
-            />
-            <p className="mt-1.5 text-[10px] font-medium text-muted-foreground sm:text-[11px]">
-              {label}
+          {hasAccountName ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Account{" "}
+              <span className="font-medium text-foreground">
+                {signedInName}
+              </span>
             </p>
-          </div>
-        ))}
-      </div>
+          ) : null}
 
-      <div className="forge-rise grid gap-3 sm:gap-4">
-        {step === 0 && (
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {hasAccountName ? (
-              <p className="text-sm text-muted-foreground sm:col-span-2">
-                Account:{" "}
-                <span className="font-medium text-foreground">
-                  {signedInName}
-                </span>
-              </p>
-            ) : (
-              <div className="grid gap-2 sm:col-span-2">
-                <Label htmlFor="onboarding-name">What should we call you?</Label>
-                <Input
-                  id="onboarding-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="First and last name"
-                  autoFocus
-                  required
-                  className="min-h-11"
+          {/* Mobile step rail */}
+          <div className="mt-5 grid grid-cols-4 gap-2 lg:hidden">
+            {STEPS.map((label, i) => (
+              <div key={label}>
+                <div
+                  className={`h-1 rounded-full ${
+                    i <= step ? "bg-primary" : "bg-border"
+                  }`}
                 />
+                <p className="mt-1.5 text-[10px] font-medium text-muted-foreground">
+                  {label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop vertical steps */}
+          <ol className="mt-8 hidden gap-3 lg:grid">
+            {STEPS.map((label, i) => {
+              const active = i === step;
+              const done = i < step;
+              return (
+                <li
+                  key={label}
+                  className={`rounded-2xl border px-4 py-3 transition ${
+                    active
+                      ? "border-primary bg-accent/80"
+                      : "border-border/70 bg-white/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`flex size-8 items-center justify-center rounded-full text-sm font-semibold ${
+                        active || done
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-secondary text-muted-foreground"
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold">{label}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {STEP_COPY[i]}
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+
+        <section className="forge-rise forge-rise-delay-1 rounded-3xl border border-border/80 bg-white/80 p-4 shadow-sm backdrop-blur sm:p-6 lg:p-8">
+          <div className="mb-5 flex items-end justify-between gap-3 border-b border-border/60 pb-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Step {step + 1} of {STEPS.length}
+              </p>
+              <h1 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
+                {STEPS[step]}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {STEP_COPY[step]}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:gap-5">
+            {step === 0 && (
+              <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+                {!hasAccountName ? (
+                  <div className="grid gap-2 lg:col-span-2">
+                    <Label htmlFor="onboarding-name">
+                      What should we call you?
+                    </Label>
+                    <Input
+                      id="onboarding-name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="First and last name"
+                      autoFocus
+                      required
+                      className="min-h-11"
+                    />
+                  </div>
+                ) : null}
+                <ChoiceGroup
+                  label="Units"
+                  value={units}
+                  onChange={chooseUnits}
+                  options={UNIT_OPTIONS}
+                />
+                <ChoiceGroup
+                  label="Sex"
+                  value={sex}
+                  onChange={setSex}
+                  options={SEX_OPTIONS}
+                />
+                <div className="lg:col-span-2">
+                  <BirthdatePicker
+                    year={birthYear}
+                    month={birthMonth}
+                    day={birthDay}
+                    onChange={({ year, month, day }) => {
+                      setBirthYear(year);
+                      setBirthMonth(month);
+                      setBirthDay(day);
+                    }}
+                  />
+                </div>
               </div>
             )}
-            <ChoiceGroup
-              label="Units"
-              value={units}
-              onChange={chooseUnits}
-              options={UNIT_OPTIONS}
-            />
-            <ChoiceGroup
-              label="Sex"
-              value={sex}
-              onChange={setSex}
-              options={SEX_OPTIONS}
-            />
-            <div className="sm:col-span-2">
-              <BirthdatePicker
-                year={birthYear}
-                month={birthMonth}
-                day={birthDay}
-                onChange={({ year, month, day }) => {
-                  setBirthYear(year);
-                  setBirthMonth(month);
-                  setBirthDay(day);
-                }}
-              />
-            </div>
+
+            {step === 1 && units && (
+              <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+                <MeasurePicker
+                  label={heightConfig.label}
+                  value={height}
+                  onChange={setHeight}
+                  unitLabel={heightConfig.unitLabel}
+                  min={heightConfig.min}
+                  max={heightConfig.max}
+                  step={heightConfig.step}
+                />
+                <MeasurePicker
+                  label={weightConfig.label}
+                  value={weight}
+                  onChange={setWeight}
+                  unitLabel={weightConfig.unitLabel}
+                  min={weightConfig.min}
+                  max={weightConfig.max}
+                  step={weightConfig.step}
+                />
+                <div className="lg:col-span-2">
+                  <ChoiceGroup
+                    label="Activity level"
+                    value={activity}
+                    onChange={setActivity}
+                    options={ACTIVITY_OPTIONS}
+                    columns={2}
+                  />
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+                <div className="lg:col-span-2">
+                  <ChoiceGroup
+                    label="Primary goal"
+                    value={goal}
+                    onChange={(nextGoal) => {
+                      setGoal(nextGoal);
+                      if (nextGoal === "maintain") setWeeklyChange(null);
+                    }}
+                    options={GOAL_OPTIONS}
+                    columns={3}
+                  />
+                </div>
+                {goal && goal !== "maintain" && units ? (
+                  <div className="lg:col-span-2 lg:max-w-md">
+                    <MeasurePicker
+                      label={rateConfig.label}
+                      value={weeklyChange}
+                      onChange={setWeeklyChange}
+                      unitLabel={rateConfig.unitLabel}
+                      min={rateConfig.min}
+                      max={rateConfig.max}
+                      step={rateConfig.step}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+                <div className="rounded-2xl border border-border/70 bg-secondary/30 p-5">
+                  <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
+                    You&apos;re set{displayName ? `, ${displayName}` : ""}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Log food and weigh-ins. Forge estimates your expenditure
+                    from how your trend weight responds to intake, then adapts
+                    your calorie target from that data.
+                  </p>
+                </div>
+                <ul className="space-y-2 rounded-2xl border border-border/70 bg-white/70 p-5 text-sm text-foreground/85">
+                  <li>• Food diary with common foods + custom entries</li>
+                  <li>• Adaptive TDEE from weight trend + intake</li>
+                  <li>• Protein / carb / fat targets that follow your goal</li>
+                  <li>• Export backups anytime</li>
+                </ul>
+              </div>
+            )}
+
+            {error && (
+              <p className="text-sm text-destructive" role="alert">
+                {error}
+              </p>
+            )}
           </div>
-        )}
 
-        {step === 1 && units && (
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            <MeasurePicker
-              label={heightConfig.label}
-              value={height}
-              onChange={setHeight}
-              unitLabel={heightConfig.unitLabel}
-              min={heightConfig.min}
-              max={heightConfig.max}
-              step={heightConfig.step}
-            />
-            <MeasurePicker
-              label={weightConfig.label}
-              value={weight}
-              onChange={setWeight}
-              unitLabel={weightConfig.unitLabel}
-              min={weightConfig.min}
-              max={weightConfig.max}
-              step={weightConfig.step}
-            />
-            <div className="sm:col-span-2">
-              <ChoiceGroup
-                label="Activity level"
-                value={activity}
-                onChange={setActivity}
-                options={ACTIVITY_OPTIONS}
-                columns={2}
-              />
-            </div>
+          <div className="mt-6 flex flex-col-reverse gap-2 border-t border-border/60 pt-5 sm:flex-row sm:justify-end sm:gap-3">
+            {step > 0 && (
+              <Button
+                variant="outline"
+                className="min-h-11 w-full sm:w-auto sm:min-w-28"
+                onClick={back}
+              >
+                Back
+              </Button>
+            )}
+            {step < STEPS.length - 1 ? (
+              <Button
+                className="min-h-11 w-full sm:w-auto sm:min-w-36"
+                onClick={next}
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button
+                className="min-h-11 w-full sm:w-auto sm:min-w-40"
+                onClick={finish}
+              >
+                Start tracking
+              </Button>
+            )}
           </div>
-        )}
-
-        {step === 2 && (
-          <div className="grid gap-3 sm:gap-4">
-            <ChoiceGroup
-              label="Primary goal"
-              value={goal}
-              onChange={(nextGoal) => {
-                setGoal(nextGoal);
-                if (nextGoal === "maintain") setWeeklyChange(null);
-              }}
-              options={GOAL_OPTIONS}
-              columns={3}
-            />
-            {goal && goal !== "maintain" && units ? (
-              <MeasurePicker
-                label={rateConfig.label}
-                value={weeklyChange}
-                onChange={setWeeklyChange}
-                unitLabel={rateConfig.unitLabel}
-                min={rateConfig.min}
-                max={rateConfig.max}
-                step={rateConfig.step}
-              />
-            ) : null}
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="rounded-2xl border border-border/80 bg-white/70 p-4 shadow-sm backdrop-blur sm:p-5">
-            <p className="font-[family-name:var(--font-display)] text-xl font-semibold sm:text-2xl">
-              You&apos;re set{displayName ? `, ${displayName}` : ""}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Log food and weigh-ins. Forge estimates your expenditure from how
-              your trend weight responds to intake, then adapts your calorie
-              target from that data.
-            </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-foreground/80">
-              <li>• Food diary with common foods + custom entries</li>
-              <li>• Adaptive TDEE from weight trend + intake</li>
-              <li>• Protein / carb / fat targets that follow your goal</li>
-              <li>• Export backups anytime</li>
-            </ul>
-          </div>
-        )}
-
-        {error && (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-5 flex gap-2 sm:mt-6 sm:gap-3">
-        {step > 0 && (
-          <Button variant="outline" className="min-h-11 flex-1" onClick={back}>
-            Back
-          </Button>
-        )}
-        {step < STEPS.length - 1 ? (
-          <Button className="min-h-11 flex-1" onClick={next}>
-            Continue
-          </Button>
-        ) : (
-          <Button className="min-h-11 flex-1" onClick={finish}>
-            Start tracking
-          </Button>
-        )}
+        </section>
       </div>
     </div>
   );
