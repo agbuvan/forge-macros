@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useState } from "react";
-import { AgePicker } from "@/components/age-picker";
+import { BirthdatePicker } from "@/components/birthdate-picker";
 import {
   ChoiceGroup,
   MeasurePicker,
@@ -10,6 +10,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  ageFromBirthdate,
+  buildBirthdate,
+  isValidProfileBirthdate,
+} from "@/lib/birthdate";
 import { cmFromInput, kgFromInput } from "@/lib/format";
 import { useForge } from "@/lib/store";
 import type { ActivityLevel, GoalType, Profile, Sex, Units } from "@/lib/types";
@@ -93,7 +98,9 @@ export function Onboarding() {
   const [units, setUnits] = useState<Units | null>(null);
   const [name, setName] = useState(signedInName);
   const [sex, setSex] = useState<Sex | null>(null);
-  const [age, setAge] = useState<number | null>(null);
+  const [birthYear, setBirthYear] = useState<number | null>(null);
+  const [birthMonth, setBirthMonth] = useState<number | null>(null);
+  const [birthDay, setBirthDay] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [weight, setWeight] = useState<number | null>(null);
   const [activity, setActivity] = useState<ActivityLevel | null>(null);
@@ -138,7 +145,11 @@ export function Onboarding() {
       }
       if (!units) return "Choose metric or imperial units.";
       if (!sex) return "Select sex for the BMR estimate.";
-      if (age == null) return "Select your age.";
+      const birthdate = buildBirthdate(birthYear, birthMonth, birthDay);
+      if (!birthdate) return "Select your full date of birth.";
+      if (!isValidProfileBirthdate(birthdate)) {
+        return "Birthdate must put you between 13 and 100 years old.";
+      }
       return null;
     }
     if (current === 1) {
@@ -173,11 +184,17 @@ export function Onboarding() {
       !sex ||
       !activity ||
       !goal ||
-      age == null ||
       height == null ||
       weight == null
     ) {
       setError("Finish every step before starting.");
+      return;
+    }
+
+    const birthdate = buildBirthdate(birthYear, birthMonth, birthDay);
+    if (!birthdate || !isValidProfileBirthdate(birthdate)) {
+      setError("Select a valid date of birth.");
+      setStep(0);
       return;
     }
 
@@ -194,6 +211,13 @@ export function Onboarding() {
       return;
     }
 
+    const derivedAge = ageFromBirthdate(birthdate);
+    if (derivedAge == null) {
+      setError("Select a valid date of birth.");
+      setStep(0);
+      return;
+    }
+
     const heightCm = cmFromInput(height, units);
     const weightKg = kgFromInput(weight, units);
     const rate = weeklyChange == null ? 0 : Math.abs(weeklyChange);
@@ -206,7 +230,8 @@ export function Onboarding() {
       ...DEFAULT_PROFILE,
       name: finalName,
       sex,
-      age,
+      birthdate,
+      age: derivedAge,
       heightCm,
       activity,
       goal,
@@ -321,7 +346,16 @@ export function Onboarding() {
               options={SEX_OPTIONS}
             />
             <div className="sm:col-span-2">
-              <AgePicker value={age} onChange={setAge} />
+              <BirthdatePicker
+                year={birthYear}
+                month={birthMonth}
+                day={birthDay}
+                onChange={({ year, month, day }) => {
+                  setBirthYear(year);
+                  setBirthMonth(month);
+                  setBirthDay(day);
+                }}
+              />
             </div>
           </div>
         )}

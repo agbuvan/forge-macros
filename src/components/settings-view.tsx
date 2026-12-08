@@ -12,6 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BirthdatePicker } from "@/components/birthdate-picker";
+import {
+  ageFromBirthdate,
+  buildBirthdate,
+  isValidProfileBirthdate,
+  parseBirthdateParts,
+  profileAge,
+} from "@/lib/birthdate";
 import { displayHeight, displayWeight, formatHeight } from "@/lib/format";
 import { clearOfflineMode } from "@/lib/offline-mode";
 import { useForge } from "@/lib/store";
@@ -83,6 +91,10 @@ export function SettingsView() {
           <Target label="Carbs" value={`${Math.round(targets.carbs)} g`} />
           <Target label="Fat" value={`${Math.round(targets.fat)} g`} />
           <Target
+            label="Age"
+            value={`${profileAge(state.profile)} yrs`}
+          />
+          <Target
             label="Height"
             value={formatHeight(state.profile.heightCm, state.profile.units)}
           />
@@ -98,6 +110,16 @@ export function SettingsView() {
             onChange={(e) => updateProfile({ name: e.target.value })}
           />
         </Field>
+        <BirthdatePicker
+          {...parseBirthdateParts(state.profile.birthdate)}
+          onChange={({ year, month, day }) => {
+            const next = buildBirthdate(year, month, day);
+            if (!next || !isValidProfileBirthdate(next)) return;
+            const nextAge = ageFromBirthdate(next);
+            if (nextAge == null) return;
+            updateProfile({ birthdate: next, age: nextAge });
+          }}
+        />
         <Field label="Units">
           <Select
             value={state.profile.units}

@@ -1,3 +1,4 @@
+import { profileAge } from "./birthdate";
 import { daysBetween, lastNDates, todayKey } from "./dates";
 import { round } from "./format";
 import type {
@@ -39,7 +40,7 @@ export function staticTdee(
     profile.sex,
     weightKg,
     profile.heightCm,
-    profile.age,
+    profileAge(profile),
   );
   return round(bmr * ACTIVITY_MULTIPLIERS[profile.activity]);
 }

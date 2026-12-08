@@ -1,3 +1,7 @@
+import {
+  ageFromBirthdate,
+  isValidProfileBirthdate,
+} from "@/lib/birthdate";
 import { createInitialState } from "@/lib/storage";
 import { DEFAULT_PROFILE, type AppState, type Macros } from "@/lib/types";
 
@@ -65,7 +69,18 @@ export function sanitizeAppState(raw: unknown): AppState | { error: string } {
       ...DEFAULT_PROFILE,
       name: clipStr(profileIn.name, 80),
       sex: profileIn.sex === "female" ? "female" : "male",
-      age: Math.max(13, Math.min(120, Math.round(num(profileIn.age, 30)))),
+      birthdate: (() => {
+        const raw = clipStr(profileIn.birthdate, 10);
+        if (raw && isValidProfileBirthdate(raw)) return raw;
+        return null;
+      })(),
+      age: (() => {
+        const raw = clipStr(profileIn.birthdate, 10);
+        if (raw && isValidProfileBirthdate(raw)) {
+          return ageFromBirthdate(raw) ?? Math.max(13, Math.min(100, Math.round(num(profileIn.age, 0))));
+        }
+        return Math.max(13, Math.min(100, Math.round(num(profileIn.age, 0))));
+      })(),
       heightCm: Math.max(100, Math.min(250, num(profileIn.heightCm, 175))),
       activity: (["sedentary", "light", "moderate", "active", "very_active"] as const).includes(
         profileIn.activity as never,

@@ -71,6 +71,9 @@ export interface Recipe {
 export interface Profile {
   name: string;
   sex: Sex;
+  /** YYYY-MM-DD — source of truth for age when set */
+  birthdate: string | null;
+  /** Cached/legacy age; prefer birthdate via profileAge() */
   age: number;
   heightCm: number;
   activity: ActivityLevel;
@@ -114,7 +117,8 @@ export const EMPTY_MACROS: Macros = {
 export const DEFAULT_PROFILE: Profile = {
   name: "",
   sex: "male",
-  age: 30,
+  birthdate: null,
+  age: 0,
   heightCm: 175,
   activity: "moderate",
   goal: "lose",
