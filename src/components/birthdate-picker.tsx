@@ -99,13 +99,13 @@ export function BirthdatePicker({
           {age == null ? "Used for BMR" : `${age} years old`}
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)_minmax(0,1fr)]">
         <Select
           value={month != null ? String(month) : undefined}
           onValueChange={(v) => setPart("month", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl"
+            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth month"
           >
             <SelectValue placeholder="Month" />
@@ -124,7 +124,7 @@ export function BirthdatePicker({
           onValueChange={(v) => setPart("day", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl"
+            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth day"
           >
             <SelectValue placeholder="Day" />
@@ -143,7 +143,7 @@ export function BirthdatePicker({
           onValueChange={(v) => setPart("year", Number(v))}
         >
           <SelectTrigger
-            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl"
+            className="h-11 min-h-11 rounded-xl text-sm sm:h-12 sm:min-h-12 sm:rounded-2xl lg:h-14 lg:min-h-14"
             aria-label="Birth year"
           >
             <SelectValue placeholder="Year" />

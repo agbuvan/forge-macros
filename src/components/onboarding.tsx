@@ -449,7 +449,7 @@ export function Onboarding() {
                     value={activity}
                     onChange={setActivity}
                     options={ACTIVITY_OPTIONS}
-                    columns={2}
+                    columns={5}
                   />
                 </div>
               </div>

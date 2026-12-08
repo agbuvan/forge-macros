@@ -29,17 +29,19 @@ export function ChoiceGroup<T extends string>({
   value: T | null;
   onChange: (value: T) => void;
   options: ChoiceOption<T>[];
-  columns?: 2 | 3;
+  columns?: 2 | 3 | 5;
 }) {
   const labelId = useId();
+  const gridClass =
+    columns === 5
+      ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+      : columns === 3
+        ? "grid-cols-3"
+        : "grid-cols-2";
   return (
     <div className="grid gap-2" role="group" aria-labelledby={labelId}>
       <Label id={labelId}>{label}</Label>
-      <div
-        className={`grid gap-2 ${
-          columns === 3 ? "grid-cols-3" : "grid-cols-2"
-        }`}
-      >
+      <div className={`grid gap-2 sm:gap-2.5 ${gridClass}`}>
         {options.map((option) => {
           const selected = value === option.value;
           return (
@@ -48,7 +50,7 @@ export function ChoiceGroup<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              className={`min-h-11 rounded-xl border px-2.5 py-2 text-left transition sm:min-h-12 sm:rounded-2xl sm:px-3 sm:py-2.5 ${
+              className={`min-h-11 rounded-xl border px-2.5 py-2.5 text-left transition sm:min-h-12 sm:rounded-2xl sm:px-3 sm:py-3 lg:min-h-14 ${
                 selected
                   ? "border-primary bg-accent text-accent-foreground"
                   : "border-border/80 bg-white/70 hover:bg-muted/70"
