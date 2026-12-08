@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-kcal: var(--kcal);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f3f6f2;
+  --foreground: #152019;
+  --card: #ffffffcc;
+  --card-foreground: #152019;
+  --popover: #ffffff;
+  --popover-foreground: #152019;
+  --primary: #1f6b4a;
+  --primary-foreground: #f4fff8;
+  --secondary: #e4efe6;
+  --secondary-foreground: #1b3d2c;
+  --muted: #e8eee8;
+  --muted-foreground: #5b6d61;
+  --accent: #dff3e8;
+  --accent-foreground: #164833;
+  --destructive: #c23b2e;
+  --border: #d5e0d6;
+  --input: #d5e0d6;
+  --ring: #1f6b4a;
+  --chart-1: #1f6b4a;
+  --chart-2: #2f8fbf;
+  --chart-3: #d97706;
+  --chart-4: #64748b;
+  --chart-5: #0f766e;
+  --protein: #0f766e;
+  --carbs: #2f8fbf;
+  --fat: #d97706;
+  --kcal: #1f6b4a;
+  --radius: 0.9rem;
+  --sidebar: #f7faf6;
+  --sidebar-foreground: #152019;
+  --sidebar-primary: #1f6b4a;
+  --sidebar-primary-foreground: #f4fff8;
+  --sidebar-accent: #e4efe6;
+  --sidebar-accent-foreground: #1b3d2c;
+  --sidebar-border: #d5e0d6;
+  --sidebar-ring: #1f6b4a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, #c8ebda55, transparent),
+      radial-gradient(ellipse 60% 40% at 100% 0%, #d7e8f555, transparent),
+      linear-gradient(180deg, #f7faf6 0%, #eef3ec 45%, #f3f6f2 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@keyframes forge-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes forge-ring {
+  from {
+    stroke-dashoffset: var(--ring- Circ);
+  }
+}
+
+.forge-rise {
+  animation: forge-rise 0.45s ease-out both;
+}
+
+.forge-rise-delay-1 {
+  animation-delay: 0.06s;
+}
+
+.forge-rise-delay-2 {
+  animation-delay: 0.12s;
+}
+
+.forge-rise-delay-3 {
+  animation-delay: 0.18s;
+}
+
+.macro-ring-path {
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
