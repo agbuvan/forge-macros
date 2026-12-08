@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, verifyPasswordForLogin } from "@/lib/password";
 
 export type AccountRow = {
   id: string;
@@ -29,7 +29,7 @@ export async function createEmailAccount(input: {
 }): Promise<AccountRow> {
   const id = `email_${crypto.randomUUID()}`;
   const passwordHash = hashPassword(input.password);
-  const name = input.name?.trim() || input.email.split("@")[0];
+  const name = (input.name?.trim() || input.email.split("@")[0]).slice(0, 80);
   await sql(
     `insert into forge_users (id, email, name, password_hash)
      values ($1, $2, $3, $4)`,
@@ -49,7 +49,7 @@ export async function authenticateEmail(
   password: string,
 ): Promise<AccountRow | null> {
   const user = await findUserByEmail(email);
-  if (!user?.password_hash) return null;
-  if (!verifyPassword(password, user.password_hash)) return null;
+  const ok = verifyPasswordForLogin(password, user?.password_hash);
+  if (!ok || !user) return null;
   return user;
 }

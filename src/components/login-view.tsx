@@ -46,10 +46,15 @@ export function LoginView() {
             error?: string;
             message?: string;
           };
-          if (data.error === "email_taken") {
-            setError("That email already has an account. Sign in instead.");
+          if (res.status === 429) {
+            setError("Too many attempts. Wait a few minutes and try again.");
+          } else if (data.error === "email_taken") {
+            setError("Could not create that account. Try signing in instead.");
           } else if (data.error === "invalid_password") {
-            setError(data.message || "Password must be at least 8 characters.");
+            setError(
+              data.message ||
+                "Password must be 10+ characters with a letter and a number.",
+            );
           } else {
             setError("Could not create account.");
           }
@@ -57,18 +62,21 @@ export function LoginView() {
         }
       }
 
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-        callbackUrl: "/",
+      const loginRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
-      if (result?.error) {
-        setError(
-          mode === "signin"
-            ? "Wrong email or password."
-            : "Account created, but sign-in failed. Try signing in.",
-        );
+      if (!loginRes.ok) {
+        if (loginRes.status === 429) {
+          setError("Too many attempts. Wait a few minutes and try again.");
+        } else {
+          setError(
+            mode === "signin"
+              ? "Wrong email or password."
+              : "Account created, but sign-in failed. Try signing in.",
+          );
+        }
         return;
       }
       window.location.href = "/";
@@ -163,10 +171,10 @@ export function LoginView() {
               id="password"
               type="password"
               required
-              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder="10+ chars, letter + number"
+              minLength={10}
               autoComplete={
                 mode === "signup" ? "new-password" : "current-password"
               }

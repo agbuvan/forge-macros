@@ -23,12 +23,20 @@ Open [http://127.0.0.1:3456](http://127.0.0.1:3456).
 
 | Variable | Purpose |
 | --- | --- |
-| `AUTH_SECRET` | Session encryption (set on Vercel) |
+| `AUTH_SECRET` | Session encryption (≥32 random chars; required in production) |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Optional Google OAuth |
 | `DATABASE_URL` | Postgres (Neon on Vercel) |
 
 Email/password accounts are built-in — no Apple required. Google Cloud Console: OAuth Web client with redirect  
 `https://YOUR_DOMAIN/api/auth/callback/google`.
+
+## Security
+
+- Passwords hashed with scrypt (N=16384); login uses constant-time verify + dummy hash for missing users
+- Password rules: 10–128 chars, letter + number, no spaces
+- Rate limits on register, login, and state sync; CSRF via `Sec-Fetch-Site` / Origin checks
+- HttpOnly `__Secure-` session cookies, 14-day JWT sessions, sanitized cloud state payloads
+- Security headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, locked-down Permissions-Policy
 
 ## Deploy on Vercel
 
