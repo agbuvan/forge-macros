@@ -31,6 +31,21 @@ export async function prepareLabelImage(file: Blob): Promise<{
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
 
+  // Mild contrast boost helps Tesseract separate "g" from "9" on labels.
+  const image = ctx.getImageData(0, 0, width, height);
+  const data = image.data;
+  const contrast = 1.25;
+  const intercept = 128 * (1 - contrast);
+  for (let i = 0; i < data.length; i += 4) {
+    const gray =
+      0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const boosted = Math.max(0, Math.min(255, gray * contrast + intercept));
+    data[i] = boosted;
+    data[i + 1] = boosted;
+    data[i + 2] = boosted;
+  }
+  ctx.putImageData(image, 0, 0);
+
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (next) => (next ? resolve(next) : reject(new Error("Image encode failed"))),

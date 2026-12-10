@@ -26,10 +26,23 @@ export interface LabelScanResult {
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
 
 function cleanOcrText(text: string): string {
-  return text
+  let next = text
     .replace(/\u00a0/g, " ")
     .replace(/[|]/g, "I")
-    .replace(/\r/g, "\n")
+    .replace(/\r/g, "\n");
+
+  // Common OCR miss: unit "g" read as trailing "9" (Protein 59, (2289)).
+  next = next.replace(
+    /\b(total\s+fat|fat|total\s+carbohydrates?|carbohydrates?|carbs?|protein|dietary\s+fiber|fiber|sugars?|sodium)\b([^0-9\n]{0,12})(\d+(?:\.\d+)?)9\b/gi,
+    "$1$2$3g",
+  );
+  next = next.replace(/\((\d+(?:\.\d+)?)9\)/g, "($1g)");
+  next = next.replace(
+    /(serving\s*size[:\s][^\n]*?)(\d+(?:\.\d+)?)9\b/gi,
+    "$1$2g",
+  );
+
+  return next
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -98,6 +111,8 @@ function extractMacro(
 }
 
 function extractName(text: string): string {
+  const nutrientLine =
+    /\b(total\s+fat|fat|cholesterol|sodium|total\s+carbohydrates?|carbohydrates?|carbs?|dietary\s+fiber|fiber|sugars?|protein|vitamin|calcium|iron|potassium|added\s+sugars?)\b/i;
   const lines = text
     .split("\n")
     .map((line) => line.trim())
@@ -107,6 +122,9 @@ function extractName(text: string): string {
     if (/serving/i.test(line)) continue;
     if (/calories/i.test(line)) continue;
     if (/amount\s*per/i.test(line)) continue;
+    if (/daily\s*value/i.test(line)) continue;
+    if (/%/.test(line)) continue;
+    if (nutrientLine.test(line)) continue;
     if (/^[\d\s./%-]+$/.test(line)) continue;
     if (line.length < 3 || line.length > 80) continue;
     return line;

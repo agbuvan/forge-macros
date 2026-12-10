@@ -58,6 +58,19 @@ const empty = parseNutritionLabelText("hello world");
 assert.equal(empty.facts, null);
 assert.match(empty.error ?? "", /Couldn’t read|Couldn\\'t read|macros/i);
 
+const ocrGarbled = \`Nutrition Facts
+Serving Size 1 cup (2289)
+Servings Per Container 2
+Calories 250
+Total Fat 12g 15%
+Total Carbohydrate 31g 11%
+Protein 59\`;
+const fixed = parseNutritionLabelText(ocrGarbled);
+assert.ok(fixed.facts);
+assert.equal(fixed.facts.servingGrams, 228);
+assert.equal(fixed.facts.protein, 5);
+assert.equal(fixed.facts.name, "Scanned food");
+
 console.log("nutrition-label parser ok");
 `,
   ],
