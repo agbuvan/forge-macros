@@ -2,6 +2,7 @@
 
 import { Star, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { LabelScanner } from "@/components/label-scanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,11 @@ import {
 } from "@/components/ui/tabs";
 import { macrosForGrams } from "@/lib/format";
 import { searchFoods } from "@/lib/foods";
+import {
+  labelFactsToCustomFoodInput,
+  per100gFromServingMacros,
+  type LabelFacts,
+} from "@/lib/nutrition-label";
 import { useForge } from "@/lib/store";
 import type { FoodItem, MealType } from "@/lib/types";
 
@@ -59,6 +65,7 @@ export function FoodLogger({
   const [customProtein, setCustomProtein] = useState("");
   const [customCarbs, setCustomCarbs] = useState("");
   const [customFat, setCustomFat] = useState("");
+  const [tab, setTab] = useState("search");
 
   const results = useMemo(
     () => searchFoods(query, state.customFoods, state.favorites),
@@ -69,6 +76,7 @@ export function FoodLogger({
     setQuery("");
     setSelected(null);
     setServings("1");
+    setTab("search");
   }
 
   function handleOpenChange(next: boolean) {
@@ -90,18 +98,15 @@ export function FoodLogger({
     const protein = Number(customProtein) || 0;
     const carbs = Number(customCarbs) || 0;
     const fat = Number(customFat) || 0;
-    const factor = 100 / grams;
     const food = addCustomFood({
       name: customName.trim() || "Custom food",
       brand: customBrand.trim() || undefined,
       servingLabel: customLabel.trim() || `${grams}g`,
       servingGrams: grams,
-      per100g: {
-        calories: Math.round(calories * factor),
-        protein: Math.round(protein * factor * 10) / 10,
-        carbs: Math.round(carbs * factor * 10) / 10,
-        fat: Math.round(fat * factor * 10) / 10,
-      },
+      per100g: per100gFromServingMacros(
+        { calories, protein, carbs, fat },
+        grams,
+      ),
     });
     setSelected(food);
     setCustomName("");
@@ -110,6 +115,13 @@ export function FoodLogger({
     setCustomProtein("");
     setCustomCarbs("");
     setCustomFat("");
+  }
+
+  function applyScannedFacts(facts: LabelFacts) {
+    const input = labelFactsToCustomFoodInput(facts);
+    const food = addCustomFood(input);
+    setSelected(food);
+    setServings("1");
   }
 
   const preview =
@@ -190,10 +202,17 @@ export function FoodLogger({
             </Button>
           </div>
         ) : (
-          <Tabs defaultValue="search" className="mt-3 px-1 pb-6">
+          <Tabs
+            value={tab}
+            onValueChange={(value) => setTab(String(value))}
+            className="mt-3 px-1 pb-6"
+          >
             <TabsList className="w-full">
               <TabsTrigger value="search" className="flex-1">
                 Search
+              </TabsTrigger>
+              <TabsTrigger value="scan" className="flex-1">
+                Scan
               </TabsTrigger>
               <TabsTrigger value="custom" className="flex-1">
                 Custom
@@ -252,6 +271,9 @@ export function FoodLogger({
                   </p>
                 )}
               </div>
+            </TabsContent>
+            <TabsContent value="scan" className="mt-3 space-y-3">
+              <LabelScanner onExtracted={applyScannedFacts} />
             </TabsContent>
             <TabsContent value="custom" className="mt-3 space-y-3">
               <p className="text-sm text-muted-foreground">

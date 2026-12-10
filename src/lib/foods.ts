@@ -86,7 +86,7 @@ export function searchFoods(
   let results = all;
   if (q) {
     results = all.filter((f) => {
-      const hay = `${f.name} ${f.brand ?? ""}`.toLowerCase();
+      const hay = `${f.name} ${f.brand ?? ""} ${f.barcode ?? ""}`.toLowerCase();
       return hay.includes(q);
     });
   }

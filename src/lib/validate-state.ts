@@ -131,6 +131,8 @@ export function sanitizeAppState(raw: unknown): AppState | { error: string } {
       per100g: macros((food as { per100g?: Macros }).per100g),
       custom: true as const,
       favorite: Boolean((food as { favorite?: boolean }).favorite),
+      barcode:
+        clipStr((food as { barcode?: string }).barcode, 32) || undefined,
     })),
     recipes: recipes.map((recipe) => ({
       id: clipStr((recipe as { id?: string }).id, 40) || `rcp_${crypto.randomUUID().slice(0, 8)}`,

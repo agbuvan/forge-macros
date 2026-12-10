@@ -10,6 +10,7 @@ Personal adaptive macro tracker — food diary, weight trends, and calorie targe
 - Responsive CSS grid layout: phone bottom nav, tablet/desktop sidebar
 - Adaptive expenditure from intake + trend weight
 - Macro rings, progress charts, export/import backups
+- **Scan label** — photograph a Nutrition Facts panel to import serving size + macros
 
 ## Run locally
 
@@ -27,6 +28,8 @@ Open [http://127.0.0.1:3456](http://127.0.0.1:3456).
 | `AUTH_SECRET` | Session encryption (≥32 random chars; required in production) |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Optional Google OAuth |
 | `DATABASE_URL` | Postgres (Neon on Vercel) |
+| `OPENAI_API_KEY` | Optional — sharper nutrition-label extraction via vision (falls back to on-device OCR) |
+| `OPENAI_VISION_MODEL` | Optional — defaults to `gpt-4o-mini` |
 
 Email/password accounts are built-in — no Apple required. Google Cloud Console: OAuth Web client with redirect  
 `https://YOUR_DOMAIN/api/auth/callback/google`.
