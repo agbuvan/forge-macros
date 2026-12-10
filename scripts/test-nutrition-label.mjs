@@ -48,11 +48,13 @@ const per100g = per100gFromServingMacros(
   },
   facts.servingGrams,
 );
-assert.equal(per100g.calories, Math.round((250 * 100) / 228));
+assert.equal(per100g.calories, Math.round((250 * 100) / 228 * 10) / 10);
 
 const input = labelFactsToCustomFoodInput(facts);
 assert.equal(input.servingGrams, 228);
 assert.equal(input.per100g.protein, Math.round(((5 * 100) / 228) * 10) / 10);
+const back = Math.round(input.per100g.calories * (228 / 100));
+assert.equal(back, 250);
 
 const empty = parseNutritionLabelText("hello world");
 assert.equal(empty.facts, null);

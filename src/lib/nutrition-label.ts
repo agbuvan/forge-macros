@@ -248,7 +248,8 @@ export function per100gFromServingMacros(
   const grams = Math.max(1, servingGrams);
   const factor = 100 / grams;
   return {
-    calories: round(servingMacros.calories * factor),
+    // Keep one calorie decimal so a full serving round-trips without ±1 kcal drift.
+    calories: round(servingMacros.calories * factor, 1),
     protein: round(servingMacros.protein * factor, 1),
     carbs: round(servingMacros.carbs * factor, 1),
     fat: round(servingMacros.fat * factor, 1),
